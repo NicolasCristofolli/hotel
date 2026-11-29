@@ -1801,3 +1801,52 @@
   color: #2f7a4f;
   opacity: 0.75;
 }
+
+/* ── /painel: erros do site (0012) ── */
+.pf-errors {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.pf-errors li {
+  border: 1px solid var(--a-line);
+  border-radius: 10px;
+  background: var(--a-surface);
+}
+.pf-errors summary {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  cursor: pointer;
+  list-style: none;
+}
+.pf-errors summary::-webkit-details-marker {
+  display: none;
+}
+.pf-errors summary svg {
+  flex: none;
+  margin-top: 2px;
+}
+.pf-err-main {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.pf-err-main strong {
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.pf-err-main small {
+  color: var(--a-muted);
+  font-size: 12px;
+}
+.pf-stack {
+  margin: 0 12px 12px;
+  max-height: 260px;
+  overflow: auto;
+  white-space: pre-wrap;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}

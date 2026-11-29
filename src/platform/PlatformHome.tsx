@@ -96,10 +96,11 @@ export function HotelNotFound() {
   );
 }
 
-export function PlatformMessage({ text }: { text: string }) {
+export function PlatformMessage({ text, children }: { text: string; children?: ReactNode }) {
   return (
     <Screen>
       <p>{text}</p>
+      {children}
     </Screen>
   );
 }

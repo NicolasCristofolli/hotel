@@ -21,6 +21,20 @@ export type PlatformHotel = {
   last_activity: string | null;
 };
 
+/** JavaScript errors reported by browsers, grouped by message (0012). */
+export type SiteError = {
+  message: string;
+  area: 'guest' | 'admin' | 'platform';
+  hotels: string[];
+  n: number;
+  first_ts: string;
+  last_ts: string;
+  stack: string | null;
+  url: string | null;
+  release: string | null;
+  ua: string | null;
+};
+
 export type HotelAdminRole = 'owner' | 'admin' | 'staff';
 
 export type HotelAdmin = {
@@ -88,6 +102,9 @@ export const platformApi = {
     rpc<void>('platform_set_admin', { p_hotel: hotelId, p_user: userId, p_role: role }),
   removeAdmin: (hotelId: string, userId: string) => rpc<void>('platform_remove_admin', { p_hotel: hotelId, p_user: userId }),
   reset2fa: (userId: string) => rpc<void>('platform_reset_2fa', { p_user: userId }),
+
+  errors: (days = 7) => rpc<SiteError[]>('platform_errors', { p_days: days }),
+  clearErrors: () => rpc<void>('platform_clear_errors'),
 
   invite: (hotelId: string, email: string, role: HotelAdminRole) => callInvite({ hotel_id: hotelId, email, role }),
   /** One-time link to set a new password (for someone who already has an account). */

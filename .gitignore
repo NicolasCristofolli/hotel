@@ -21,3 +21,6 @@ Thumbs.db
 .idea
 .vscode/*
 !.vscode/extensions.json
+
+# Backups locais (scripts/restore-test.sh) — contêm dados e e-mails
+backups/

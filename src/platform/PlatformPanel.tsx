@@ -1,5 +1,6 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import {
+  AlertTriangle,
   Check,
   ChevronDown,
   Copy,
@@ -31,6 +32,7 @@ import {
   type HotelAdminRole,
   type InviteResult,
   type PlatformHotel,
+  type SiteError,
 } from './platformApi';
 import { PLATFORM_NAME } from './PlatformHome';
 
@@ -194,8 +196,111 @@ function PlatformInner() {
             ))}
           </ul>
         </Card>
+
+        <SiteErrors />
       </main>
     </div>
+  );
+}
+
+const AREA_LABEL = { guest: 'Portal do hóspede', admin: 'Painel do hotel', platform: 'Plataforma' } as const;
+
+/** Errors from guests' phones and admin screens (client_errors, 0012) — a new bug shows up here first. */
+function SiteErrors() {
+  const toast = useToast();
+  const [errors, setErrors] = useState<SiteError[] | null>(null);
+  const [failed, setFailed] = useState('');
+
+  const load = useCallback(async () => {
+    try {
+      setErrors(await platformApi.errors(7));
+      setFailed('');
+    } catch (e) {
+      setFailed((e as Error).message);
+    }
+  }, []);
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  const clear = async () => {
+    if (!window.confirm('Apagar todos os erros registrados? Faça isso depois de corrigir o problema.')) return;
+    try {
+      await platformApi.clearErrors();
+      await load();
+      toast('Erros apagados');
+    } catch (e) {
+      toast('Não foi possível apagar', (e as Error).message);
+    }
+  };
+
+  const total = (errors ?? []).reduce((n, e) => n + Number(e.n), 0);
+  return (
+    <Card
+      title="Erros do site"
+      desc="Falhas de JavaScript nos celulares dos hóspedes e nos painéis, últimos 7 dias (mesma mensagem = uma linha)."
+      actions={
+        <>
+          <button className="a-btn a-btn-outline" onClick={load} aria-label="Atualizar erros">
+            <RefreshCw size={16} />
+          </button>
+          {!!errors?.length && (
+            <button className="a-btn a-btn-outline" onClick={clear}>
+              <Trash2 size={16} /> Limpar
+            </button>
+          )}
+        </>
+      }
+    >
+      {failed && <p className="pf-error">{failed}</p>}
+      {!errors && !failed && (
+        <Empty>
+          <Loader2 size={18} className="spin" /> Carregando…
+        </Empty>
+      )}
+      {errors && errors.length === 0 && (
+        <Empty>
+          <ShieldCheck size={18} /> Nenhum erro nos últimos 7 dias.
+        </Empty>
+      )}
+      {errors && errors.length > 0 && (
+        <>
+          <p className="a-hint">
+            {nf.format(total)} ocorrência{total === 1 ? '' : 's'} em {errors.length} erro{errors.length === 1 ? '' : 's'} diferente
+            {errors.length === 1 ? '' : 's'}.
+          </p>
+          <ul className="pf-errors">
+            {errors.map((e) => (
+              <li key={`${e.area}:${e.message}`}>
+                <details>
+                  <summary>
+                    <AlertTriangle size={16} className="pf-warn" />
+                    <span className="pf-err-main">
+                      <strong>{e.message}</strong>
+                      <small>
+                        {AREA_LABEL[e.area]}
+                        {e.hotels.length > 0 && ` • ${e.hotels.map((h) => `/${h}`).join(', ')}`} • {nf.format(Number(e.n))}× • último{' '}
+                        {ago(e.last_ts)}
+                      </small>
+                    </span>
+                  </summary>
+                  <pre className="pf-code pf-stack">
+                    {[
+                      `Página: ${e.url ?? '—'}`,
+                      `Versão do site: ${e.release ?? '—'}`,
+                      `Navegador: ${e.ua ?? '—'}`,
+                      `Primeira vez: ${new Date(e.first_ts).toLocaleString('pt-BR')}`,
+                      '',
+                      e.stack ?? '(sem detalhes)',
+                    ].join('\n')}
+                  </pre>
+                </details>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+    </Card>
   );
 }
 

@@ -148,6 +148,27 @@ reset role;
 select test.check((select count(*) from public.analytics_events where sid = 'flood-sid') = 600, 'rate limit: 601º clique da mesma sessão descartado');
 select set_config('request.headers', '', false);
 
+-- Registro de erros (0012): anon grava, mas não lê; spam limitado
+set role anon;
+insert into public.client_errors (hotel_id, area, message) values ('hotel-a', 'guest', 'TypeError: x');
+select test.check(true, 'erros: site (anon) registra erro');
+select test.sees_nothing('select 1 from public.client_errors', 'erros: anon NÃO lê os erros');
+do $$ begin perform public.platform_errors(7); perform test.check(false, 'erros: anon NÃO chama platform_errors()');
+exception when insufficient_privilege then perform test.check(true, 'erros: anon NÃO chama platform_errors()'); end $$;
+do $$ begin perform public.platform_clear_errors(); perform test.check(false, 'erros: anon NÃO apaga erros');
+exception when insufficient_privilege then perform test.check(true, 'erros: anon NÃO apaga erros'); end $$;
+do $$ begin insert into public.client_errors (area, message) values ('guest', repeat('x', 600));
+  perform test.check(false, 'erros: mensagem > 500 chars é recusada');
+exception when others then perform test.check(true, 'erros: mensagem > 500 chars é recusada'); end $$;
+select test.check((public.health() ->> 'schema')::int = public.app_schema_version(), 'saúde: health() responde para o monitor');
+reset role;
+select set_config('request.headers', '{"cf-connecting-ip":"9.9.9.9"}', false);
+set role anon;
+insert into public.client_errors (area, message) select 'guest', 'spam ' || g from generate_series(1, 40) g;
+reset role;
+select test.check((select count(*) from public.client_errors where message like 'spam %') = 30, 'erros: 31º erro do mesmo IP na hora é descartado');
+select set_config('request.headers', '', false);
+
 -- ════════════════ USUÁRIO LOGADO SEM 2FA (aal1) ════════════════
 set role authenticated;
 select set_config('request.jwt.claims', '{"role":"authenticated","sub":"00000000-0000-0000-0000-0000000000a1","aal":"aal1"}', false);
@@ -251,6 +272,8 @@ select test.check((select count(*) from public.analytics_events) = 0, 'sem vínc
 select test.check((select count(*) from public.hotel_admins) = 0, 'sem vínculo: NÃO vê admins');
 do $$ declare n int; begin update public.hotels set name = 'x'; get diagnostics n = row_count;
   perform test.check(n = 0, 'sem vínculo: NÃO edita hotel nenhum'); end $$;
+do $$ begin perform public.platform_errors(7); perform test.check(false, 'sem vínculo: NÃO lê erros do site');
+exception when insufficient_privilege then perform test.check(true, 'sem vínculo: NÃO lê erros do site'); end $$;
 do $$ begin perform public.platform_hotels(); perform test.check(false, 'sem vínculo: NÃO usa /painel');
 exception when insufficient_privilege then perform test.check(true, 'sem vínculo: NÃO usa /painel'); end $$;
 do $$ begin perform updated_by from public.hotels limit 1; perform test.check(false, 'sem vínculo: NÃO lê hotels.updated_by');
@@ -260,6 +283,7 @@ exception when insufficient_privilege then perform test.check(true, 'sem víncul
 select set_config('request.jwt.claims', '{"role":"authenticated","sub":"00000000-0000-0000-0000-0000000000ff","aal":"aal2"}', false);
 do $$ begin perform test.check((select count(*) from public.platform_hotels()) >= 3, 'super admin: lista todos os hotéis (nenhum hotel consegue quebrar o /painel)');
 exception when others then perform test.check(false, 'super admin: lista todos os hotéis (nenhum hotel consegue quebrar o /painel) — ' || sqlerrm); end $$;
+select test.check((select count(*) from public.platform_errors(7)) >= 2, 'erros: super admin vê os erros agrupados');
 do $$ begin perform public.platform_reset_2fa(auth.uid()); perform test.check(false, 'super admin: NÃO reseta a própria 2FA pelo painel');
 exception when others then perform test.check(true, 'super admin: NÃO reseta a própria 2FA pelo painel'); end $$;
 do $$ begin perform public.platform_create_hotel('painel', 'x'); perform test.check(false, 'super admin: endereço reservado é recusado');

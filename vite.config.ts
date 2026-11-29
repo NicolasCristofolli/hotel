@@ -16,6 +16,10 @@ export default defineConfig(({ mode }) => {
   return {
     plugins: [react()],
     server: { host: true },
-    define,
+    define: {
+      ...define,
+      // Build id shown next to each reported error (Vercel sets the commit; local builds say "dev").
+      __RELEASE__: JSON.stringify((env.VERCEL_GIT_COMMIT_SHA || 'dev').slice(0, 7)),
+    },
   };
 });
