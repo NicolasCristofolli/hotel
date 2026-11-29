@@ -129,7 +129,13 @@ export function ReportsTab() {
         ['data_hora', 'tipo', 'id', 'nome', 'visita'],
         ...events.map((e) => [new Date(e.ts).toISOString(), e.type, e.target, e.label, e.sid]),
       ];
-      const csv = rows.map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\n');
+      // id/nome/visita come from anonymous guests' requests: a value starting with = + - @ would run as a
+      // formula when the file is opened in Excel/Sheets (CSV injection), so it gets a leading apostrophe.
+      const cell = (c: unknown) => {
+        const s = String(c);
+        return `"${(/^[=+\-@\t\r]/.test(s) ? `'${s}` : s).replace(/"/g, '""')}"`;
+      };
+      const csv = rows.map((r) => r.map(cell).join(',')).join('\n');
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' }));
       a.download = `relatorio-${new Date().toISOString().slice(0, 10)}.csv`;

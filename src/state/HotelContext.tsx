@@ -65,16 +65,16 @@ function readCache(): HotelConfig | null {
 const loadCache = () => readCache() ?? defaultHotelConfig;
 
 // config_rev (0008) goes up on every content change; a save only goes through if nobody saved in between.
-// Visitors may only read these columns of `hotels` (0009).
+// Visitors can't read `hotels` directly — one hotel at a time through rpc/hotel_public (0011).
 type HotelRow = { name: string; config: unknown; config_rev?: number };
 const fetchRow = async (db: SupabaseClient) => {
   const { data, error } = await db.from('hotels').select('name, config, config_rev').eq('id', HOTEL_ID).maybeSingle();
   if (error) throw new Error(error.message);
   return data as HotelRow | null;
 };
-/** Same, anonymously over plain REST (guests — no supabase-js download). */
+/** Same, anonymously over plain REST (guests — no supabase-js download). The RPC returns a 0/1-row array. */
 const fetchRowPublic = async () => {
-  const res = await rest(`hotels?select=name,config,config_rev&id=eq.${encodeURIComponent(HOTEL_ID)}`);
+  const res = await rest('rpc/hotel_public', { method: 'POST', body: JSON.stringify({ p_id: HOTEL_ID }) });
   if (!res.ok) throw new Error(await restError(res));
   const rows = (await res.json()) as HotelRow[];
   return rows[0] ?? null;
