@@ -132,6 +132,7 @@ exception when insufficient_privilege then perform test.check(true, 'anon: NÃO 
 do $$ begin perform public.purge_old_analytics(0); perform test.check(false, 'anon: NÃO chama purge_old_analytics()');
 exception when insufficient_privilege then perform test.check(true, 'anon: NÃO chama purge_old_analytics()'); end $$;
 
+select test.sees_nothing('select 1 from public.audit_log', 'auditoria: anon NÃO lê o log');
 -- Storage como anônimo
 do $$ begin insert into storage.objects (bucket_id, name) values ('hotel-assets', 'hotel-a/hack.png');
   perform test.check(false, 'anon: NÃO envia arquivo');
@@ -248,6 +249,20 @@ do $$ declare n int; begin update public.hotels set config_rev = 0, created_at =
 exception when insufficient_privilege then perform test.check(true, 'permissões: A NÃO muda config_rev/created_at'); end $$;
 do $$ declare n int; begin update public.hotels set config = config || '{"x":1}' where id = 'hotel-a'; get diagnostics n = row_count;
   perform test.check(n = 1, 'permissões: A edita o conteúdo do próprio hotel'); end $$;
+-- Log de alterações (0013): a edição de A ficou registrada, mas A não lê nem apaga o log
+do $$ declare ok boolean; begin
+  reset role; select exists (select 1 from public.audit_log where action = 'hotel.config' and hotel_id = 'hotel-a'
+                             and actor = '00000000-0000-0000-0000-0000000000a1' and actor_email = 'a1@t') into ok;
+  set role authenticated; perform test.check(ok, 'auditoria: edição do conteúdo fica registrada com quem fez'); end $$;
+select test.sees_nothing('select 1 from public.audit_log', 'auditoria: admin de hotel NÃO lê o log direto');
+do $$ begin perform public.platform_audit_log(); perform test.check(false, 'auditoria: admin de hotel NÃO usa platform_audit_log');
+exception when insufficient_privilege then perform test.check(true, 'auditoria: admin de hotel NÃO usa platform_audit_log'); end $$;
+do $$ declare n int; begin delete from public.audit_log; get diagnostics n = row_count;
+  perform test.check(n = 0, 'auditoria: admin de hotel NÃO apaga o log');
+exception when insufficient_privilege then perform test.check(true, 'auditoria: admin de hotel NÃO apaga o log'); end $$;
+do $$ begin insert into public.audit_log (seq, action, prev_hash, hash) values (999, 'falso', '', '');
+  perform test.check(false, 'auditoria: admin de hotel NÃO insere registro falso');
+exception when insufficient_privilege then perform test.check(true, 'auditoria: admin de hotel NÃO insere registro falso'); end $$;
 do $$ begin update public.hotels set config = jsonb_build_object('big', repeat('x', 6000000)) where id = 'hotel-a';
   perform test.check(false, 'permissões: config gigante (6 MB) é recusada');
 exception when others then perform test.check(true, 'permissões: config gigante (6 MB) é recusada'); end $$;
@@ -290,6 +305,43 @@ do $$ begin perform public.platform_create_hotel('painel', 'x'); perform test.ch
 exception when others then perform test.check(true, 'super admin: endereço reservado é recusado'); end $$;
 do $$ begin perform public.platform_set_admin('hotel-a', auth.uid(), 'deus'); perform test.check(false, 'super admin: papel inválido é recusado');
 exception when others then perform test.check(true, 'super admin: papel inválido é recusado'); end $$;
+select public.platform_set_admin('hotel-a', '00000000-0000-0000-0000-0000000000a3', 'admin');
+select public.platform_reset_2fa('00000000-0000-0000-0000-0000000000b1');
+select public.platform_set_listed('hotel-a', false);
+select test.check((select count(*) from public.platform_audit_log() where actor_email = 'p@t'
+                   and action in ('admin.role', 'user.reset_2fa', 'hotel.listed_off')) = 3,
+                  'auditoria: super admin vê troca de cargo, reset de 2FA e vitrine com quem fez');
+select test.check((select count(*) from public.platform_audit_log('hotel-b')) > 0
+                  and (select bool_and(hotel_id = 'hotel-b') from public.platform_audit_log('hotel-b')),
+                  'auditoria: filtro por hotel funciona');
+select test.check((select ok from public.platform_audit_verify()), 'auditoria: cadeia de hashes íntegra');
+do $$ declare n int; begin update public.audit_log set action = 'x'; get diagnostics n = row_count;
+  perform test.check(n = 0, 'auditoria: super admin NÃO altera o log');
+exception when insufficient_privilege then perform test.check(true, 'auditoria: super admin NÃO altera o log'); end $$;
+reset role;
+
+-- Nem o dono do banco (postgres / service_role) altera ou apaga o log
+do $$ begin update public.audit_log set action = 'x' where seq = 1;
+  perform test.check(false, 'auditoria: dono do banco NÃO altera o log');
+exception when insufficient_privilege then perform test.check(true, 'auditoria: dono do banco NÃO altera o log'); end $$;
+do $$ begin delete from public.audit_log;
+  perform test.check(false, 'auditoria: dono do banco NÃO apaga o log');
+exception when insufficient_privilege then perform test.check(true, 'auditoria: dono do banco NÃO apaga o log'); end $$;
+do $$ begin truncate public.audit_log;
+  perform test.check(false, 'auditoria: dono do banco NÃO esvazia o log (truncate)');
+exception when insufficient_privilege then perform test.check(true, 'auditoria: dono do banco NÃO esvazia o log (truncate)'); end $$;
+do $$ declare n bigint; begin
+  delete from public.hotels where id = 'hotel-oculto';
+  select count(*) into n from public.audit_log where hotel_id = 'hotel-oculto';
+  perform test.check(n >= 2, 'auditoria: apagar o hotel NÃO apaga o histórico dele (criação + exclusão)'); end $$;
+-- Adulteração "por baixo" (desligando a trava) é detectada pela verificação da cadeia
+do $$ declare bad bigint; begin
+  alter table public.audit_log disable trigger audit_log_no_update;
+  update public.audit_log set target = 'adulterado' where seq = 2;
+  alter table public.audit_log enable trigger audit_log_no_update;
+  perform set_config('request.jwt.claims', '{"role":"authenticated","sub":"00000000-0000-0000-0000-0000000000ff","aal":"aal2"}', true);
+  select broken_at into bad from public.platform_audit_verify();
+  perform test.check(bad = 2, 'auditoria: adulteração direta no banco é detectada (cadeia quebra no registro 2)'); end $$;
 reset role;
 
 -- ── Resultado ───────────────────────────────────────────────────────

@@ -6,6 +6,7 @@ import {
   Copy,
   ExternalLink,
   KeyRound,
+  History,
   Hotel,
   Loader2,
   LogOut,
@@ -28,6 +29,8 @@ import {
   platformApi,
   ROLE_OPTIONS,
   toSlug,
+  type AuditCheck,
+  type AuditEntry,
   type HotelAdmin,
   type HotelAdminRole,
   type InviteResult,
@@ -198,8 +201,133 @@ function PlatformInner() {
         </Card>
 
         <SiteErrors />
+        <AuditLog hotels={hotels ?? []} />
       </main>
     </div>
+  );
+}
+
+const ROLE_LABEL: Record<string, string> = { owner: 'dono', admin: 'admin', staff: 'equipe' };
+
+/** Human sentence for each audit action (see 0013_audit_log.sql). */
+function describe(e: AuditEntry) {
+  const d = e.details as Record<string, string | number | undefined>;
+  const role = (r: unknown) => ROLE_LABEL[String(r)] ?? String(r);
+  switch (e.action) {
+    case 'audit.start':
+      return 'Registro de alterações ativado';
+    case 'hotel.create':
+      return `Criou o hotel “${e.target}”`;
+    case 'hotel.delete':
+      return `Apagou o hotel “${e.target}”`;
+    case 'hotel.rename':
+      return `Renomeou de “${d.antes}” para “${e.target}”`;
+    case 'hotel.listed_on':
+      return 'Colocou na vitrine';
+    case 'hotel.listed_off':
+      return 'Tirou da vitrine';
+    case 'hotel.timezone':
+      return `Mudou o fuso de ${d.antes} para ${e.target}`;
+    case 'hotel.config':
+      return `Editou o conteúdo do guia (${d.kb} KB)`;
+    case 'admin.add':
+      return `Deu acesso a ${e.target} como ${role(d.papel)}`;
+    case 'admin.remove':
+      return `Removeu o acesso de ${e.target} (${role(d.papel)})`;
+    case 'admin.role':
+      return `Mudou ${e.target} de ${role(d.antes)} para ${role(d.papel)}`;
+    case 'platform_admin.add':
+      return `Tornou ${e.target} admin da plataforma`;
+    case 'platform_admin.remove':
+      return `Removeu ${e.target} dos admins da plataforma`;
+    case 'user.reset_2fa':
+      return `Redefiniu a 2FA de ${e.target}`;
+    case 'analytics.delete':
+      return `Apagou ${nf.format(Number(d.linhas))} registros de estatística (${e.target})`;
+    default:
+      return e.action;
+  }
+}
+
+/** Immutable change log (audit_log, 0013): who changed what, with a tamper check of the hash chain. */
+function AuditLog({ hotels }: { hotels: PlatformHotel[] }) {
+  const [hotel, setHotel] = useState('');
+  const [rows, setRows] = useState<AuditEntry[] | null>(null);
+  const [check, setCheck] = useState<AuditCheck | null>(null);
+  const [failed, setFailed] = useState('');
+
+  const load = useCallback(async () => {
+    setRows(null);
+    try {
+      const [list, verify] = await Promise.all([platformApi.auditLog(hotel || null), platformApi.auditVerify()]);
+      setRows(list);
+      setCheck(verify);
+      setFailed('');
+    } catch (e) {
+      setFailed((e as Error).message);
+    }
+  }, [hotel]);
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  return (
+    <Card
+      title="Registro de alterações"
+      desc="Quem mudou o quê e quando. Ninguém consegue editar nem apagar estes registros — nem você."
+      actions={
+        <button className="a-btn a-btn-outline" onClick={load} aria-label="Atualizar registro">
+          <RefreshCw size={16} />
+        </button>
+      }
+    >
+      <div className="pf-audit-bar">
+        <Select value={hotel} onChange={(e) => setHotel(e.target.value)} aria-label="Filtrar por hotel">
+          <option value="">Todos os hotéis</option>
+          {hotels.map((h) => (
+            <option key={h.id} value={h.id}>
+              {h.name}
+            </option>
+          ))}
+        </Select>
+        {check &&
+          (check.ok ? (
+            <span className="pf-ok">
+              <ShieldCheck size={16} /> Íntegro ({nf.format(Number(check.total))} registros)
+            </span>
+          ) : (
+            <span className="pf-error">
+              <ShieldAlert size={16} /> Adulterado a partir do registro #{check.broken_at}
+            </span>
+          ))}
+      </div>
+      {failed && <p className="pf-error">{failed}</p>}
+      {!rows && !failed && (
+        <Empty>
+          <Loader2 size={18} className="spin" /> Carregando…
+        </Empty>
+      )}
+      {rows && rows.length === 0 && (
+        <Empty>
+          <History size={18} /> Nada registrado{hotel ? ' para este hotel' : ''}.
+        </Empty>
+      )}
+      {rows && rows.length > 0 && (
+        <ul className="pf-audit">
+          {rows.map((e) => (
+            <li key={e.seq}>
+              <span className="pf-audit-what">
+                {describe(e)}
+                {e.hotel_id && !hotel && <small> · /{e.hotel_id}</small>}
+              </span>
+              <small className="pf-audit-meta">
+                {e.actor_email ?? 'sistema'} · <time title={new Date(e.ts).toLocaleString('pt-BR')}>{ago(e.ts)}</time> · #{e.seq}
+              </small>
+            </li>
+          ))}
+        </ul>
+      )}
+    </Card>
   );
 }
 

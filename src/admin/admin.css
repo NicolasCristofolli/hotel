@@ -1850,3 +1850,53 @@
   white-space: pre-wrap;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
 }
+
+/* Registro de alterações (audit_log) */
+.pf-audit-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.pf-audit-bar select {
+  max-width: 260px;
+}
+.pf-audit-bar .pf-ok,
+.pf-audit-bar .pf-error {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+}
+.pf-audit {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 420px;
+  overflow-y: auto;
+}
+.pf-audit li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 12px;
+  padding: 8px 2px;
+  border-bottom: 1px solid var(--a-line);
+  font-size: 14px;
+}
+.pf-audit li:last-child {
+  border-bottom: 0;
+}
+.pf-audit-what {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.pf-audit-what small,
+.pf-audit-meta {
+  color: var(--a-muted, #777);
+}
+.pf-audit-meta {
+  font-size: 12px;
+}

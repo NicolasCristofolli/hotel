@@ -35,6 +35,19 @@ export type SiteError = {
   ua: string | null;
 };
 
+/** One row of the immutable change log (audit_log, 0013). */
+export type AuditEntry = {
+  seq: number;
+  ts: string;
+  actor_email: string | null;
+  hotel_id: string | null;
+  action: string;
+  target: string | null;
+  details: Record<string, unknown>;
+};
+
+export type AuditCheck = { ok: boolean; total: number; broken_at: number | null };
+
 export type HotelAdminRole = 'owner' | 'admin' | 'staff';
 
 export type HotelAdmin = {
@@ -105,6 +118,9 @@ export const platformApi = {
 
   errors: (days = 7) => rpc<SiteError[]>('platform_errors', { p_days: days }),
   clearErrors: () => rpc<void>('platform_clear_errors'),
+
+  auditLog: (hotelId: string | null = null, limit = 200) => rpc<AuditEntry[]>('platform_audit_log', { p_hotel: hotelId, p_limit: limit }),
+  auditVerify: async () => (await rpc<AuditCheck[]>('platform_audit_verify'))[0],
 
   invite: (hotelId: string, email: string, role: HotelAdminRole) => callInvite({ hotel_id: hotelId, email, role }),
   /** One-time link to set a new password (for someone who already has an account). */

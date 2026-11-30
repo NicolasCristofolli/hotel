@@ -6,8 +6,13 @@ set -uo pipefail
 
 SITE="${SITE_URL:-https://hotelguia.com.br}"
 HOTEL="${MONITOR_HOTEL:-apartamento-solenne-residence}"
+if [[ -z "${SUPABASE_URL:-}" || -z "${SUPABASE_PUBLISHABLE_KEY:-}" ]]; then
+  echo "❌ Faltam as variáveis SUPABASE_URL e/ou SUPABASE_PUBLISHABLE_KEY."
+  echo "   GitHub → Settings → Secrets and variables → Actions → aba Variables → Repository variables."
+  exit 1
+fi
 SB="${SUPABASE_URL%/}"
-KEY="${SUPABASE_PUBLISHABLE_KEY:?defina SUPABASE_PUBLISHABLE_KEY}"
+KEY="$SUPABASE_PUBLISHABLE_KEY"
 # Limites de alerta. Supabase Free: banco 500 MB, Storage 1 GB — avisa com folga, antes de travar.
 MAX_ERRORS_1H="${MAX_ERRORS_1H:-20}"
 MAX_DB_MB="${MAX_DB_MB:-400}"

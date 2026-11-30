@@ -51,7 +51,8 @@ q "select json_object_agg(t, n) from (
      select 'platform_admins', count(*) from public.platform_admins union all
      select 'hotel_config_versions', count(*) from public.hotel_config_versions union all
      select 'analytics_daily', count(*) from public.analytics_daily union all
-     select 'analytics_events', count(*) from public.analytics_events) x" > "$OUT/counts.json"
+     select 'analytics_events', count(*) from public.analytics_events union all
+     select 'audit_log', count(*) from public.audit_log) x" > "$OUT/counts.json"
 q "select id || ' ' || coalesce(md5(config::text), '-') from public.hotels order by id" > "$OUT/config_hashes.txt"
 q "select public.app_schema_version()" > "$OUT/schema_version.txt"
 
@@ -123,7 +124,7 @@ log "Conferindo a cópia restaurada"
 fail=0
 check() { if [[ "$2" == "$3" ]]; then printf '  ✅ %s\n' "$1"; else printf '  ❌ %s (produção: %s · restaurado: %s)\n' "$1" "$2" "$3"; fail=1; fi; }
 check "versão do banco" "$(cat "$OUT/schema_version.txt")" "$(r -c 'select public.app_schema_version()')"
-for t in hotels hotel_admins platform_admins hotel_config_versions analytics_daily analytics_events; do
+for t in hotels hotel_admins platform_admins hotel_config_versions analytics_daily analytics_events audit_log; do
   prod=$(python3 -c "import json,sys; print(json.load(open(sys.argv[1]))[sys.argv[2]])" "$OUT/counts.json" "$t")
   check "linhas em $t" "$prod" "$(r -c "select count(*) from public.$t")"
 done
