@@ -3,7 +3,6 @@ import { defaultHotelConfig } from '../config/defaultHotelConfig';
 import { starterConfig } from '../config/starterConfig';
 import { mergeConfig } from '../lib/mergeConfig';
 import { fetchPublicConfig, publishConfig } from '../lib/publicConfig';
-import type { SupabaseClient } from '@supabase/supabase-js';
 import { HOTEL_ID, isRemote, loadSupabase, rest, restError } from '../lib/backend';
 import { hotelKey } from '../lib/tenant';
 import type { HotelConfig } from '../types';
@@ -35,7 +34,7 @@ type Ctx = {
   patch: <K extends keyof HotelConfig>(key: K, value: HotelConfig[K]) => void;
   /** Demo mode only: back to the sample hotel. */
   reset: () => void;
-  restore: (config: unknown) => void;
+  restoreVersion: (id: number) => Promise<void>;
   sync: SyncState;
   /** Retry a failed save. */
   retry: () => void;
@@ -65,15 +64,11 @@ function readCache(): HotelConfig | null {
 const loadCache = () => readCache() ?? defaultHotelConfig;
 
 // config_rev (0008) goes up on every content change; a save only goes through if nobody saved in between.
-// Visitors can't read `hotels` directly — one hotel at a time through rpc/hotel_public (0011).
+// Nobody reads `hotels` before signing in (0011) — guests AND the admin panel before login (fresh device,
+// session expired) read one hotel at a time through rpc/hotel_public. Plain REST: no supabase-js for guests.
 type HotelRow = { name: string; config: unknown; config_rev?: number };
-const fetchRow = async (db: SupabaseClient) => {
-  const { data, error } = await db.from('hotels').select('name, config, config_rev').eq('id', HOTEL_ID).maybeSingle();
-  if (error) throw new Error(error.message);
-  return data as HotelRow | null;
-};
-/** Same, anonymously over plain REST (guests — no supabase-js download). The RPC returns a 0/1-row array. */
-const fetchRowPublic = async () => {
+/** The RPC returns a 0/1-row array. */
+const fetchRow = async () => {
   const res = await rest('rpc/hotel_public', { method: 'POST', body: JSON.stringify({ p_id: HOTEL_ID }) });
   if (!res.ok) throw new Error(await restError(res));
   const rows = (await res.json()) as HotelRow[];
@@ -137,7 +132,7 @@ export function HotelProvider({ children }: { children: ReactNode }) {
           if (alive) applyRemote(raw);
         } else {
           // Not published yet (hotel never saved, or URL of a hotel that doesn't exist) → ask the database once.
-          const row = await fetchRowPublic();
+          const row = await fetchRow();
           if (!alive) return;
           if (!row) return setPresence('missing');
           applyRemote(row.config, row.name);
@@ -180,22 +175,37 @@ export function HotelProvider({ children }: { children: ReactNode }) {
     // The full client (auth + realtime) is only downloaded here, for the admin panel.
     loadSupabase().then((db) => {
       if (!db || !alive) return;
-      fetchRow(db).then((row) => {
-        if (!alive) return;
-        if (!row) return setPresence('missing');
-        applyRemote(row.config, row.name, row.config_rev ?? -1);
-        setSync({ status: 'synced' });
-      }, fail);
+      let channel: ReturnType<typeof db.channel> | null = null;
 
-      const channel = db
-        .channel(`hotel:${HOTEL_ID}`)
-        .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'hotels', filter: `id=eq.${HOTEL_ID}` }, (payload) => {
-          // Ignore echoes while this browser is editing, so typing isn't overwritten by an older save.
-          const row = payload.new as HotelRow;
+      const connect = async () => {
+        fetchRow().then((row) => {
+          if (!alive) return;
+          if (!row) return setPresence('missing');
           applyRemote(row.config, row.name, row.config_rev ?? -1);
-        })
-        .subscribe();
-      off = () => db.removeChannel(channel);
+          setSync({ status: 'synced' });
+        }, fail);
+        // Realtime only delivers `hotels` changes to signed-in admins → (re)subscribe after each sign-in.
+        if (channel) await db.removeChannel(channel);
+        if (!alive) return;
+        channel = db
+          .channel(`hotel:${HOTEL_ID}`)
+          .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'hotels', filter: `id=eq.${HOTEL_ID}` }, (payload) => {
+            // Ignore echoes while this browser is editing, so typing isn't overwritten by an older save.
+            const row = payload.new as HotelRow;
+            applyRemote(row.config, row.name, row.config_rev ?? -1);
+          })
+          .subscribe();
+      };
+      connect();
+
+      const { data: sub } = db.auth.onAuthStateChange((event) => {
+        // Never await Supabase calls inside this callback (it can deadlock the auth lock).
+        if (event === 'SIGNED_IN' || event === 'MFA_CHALLENGE_VERIFIED') setTimeout(() => alive && connect(), 0);
+      });
+      off = () => {
+        sub.subscription.unsubscribe();
+        if (channel) db.removeChannel(channel);
+      };
     }, fail);
 
     return () => {
@@ -229,7 +239,7 @@ export function HotelProvider({ children }: { children: ReactNode }) {
         return;
       }
       // 0 rows: either another admin saved in between (revision moved on) or no permission (RLS hides the row).
-      const row = rev >= 0 ? await fetchRow(db).catch(() => null) : null;
+      const row = rev >= 0 ? await fetchRow().catch(() => null) : null;
       const theirs = row && normalize(row.config as Partial<HotelConfig>);
       if (!row || row.config_rev === rev || !theirs || !base.current) break;
       const combined = mergeConfig(base.current.config, latest.current, theirs);
@@ -294,19 +304,33 @@ export function HotelProvider({ children }: { children: ReactNode }) {
     [setConfig],
   );
   const reset = useCallback(() => setConfig(() => defaultHotelConfig), [setConfig]);
-  /** Puts back a saved version (from the history) — saved as a new version, so it can be undone too. */
-  const restore = useCallback(
-    (raw: unknown) => {
-      const c = normalize(raw as Partial<HotelConfig>);
-      if (!c) throw new Error('Versão incompatível com esta versão do painel.');
-      setConfig(() => c);
-    },
-    [setConfig],
-  );
+  /**
+   * Puts back a saved version (from the history). Done by the database (hotel_restore_version, 0014) so it
+   * always becomes a NEW version — the state before the restore stays in the history and can be restored too.
+   */
+  const restoreVersion = useCallback(async (id: number) => {
+    const db = await loadSupabase();
+    if (!db) return;
+    const { data, error } = await db.rpc('hotel_restore_version', { p_id: id });
+    if (error) throw new Error(error.message);
+    const { config: raw, config_rev } = data as { config: unknown; config_rev: number };
+    const c = normalize(raw as Partial<HotelConfig>);
+    if (!c) throw new Error('Versão incompatível com esta versão do painel.');
+    clearTimeout(saveTimer.current); // a pending autosave would overwrite the restore
+    base.current = { rev: config_rev, config: c };
+    latest.current = c;
+    setState(c);
+    try {
+      await publishConfig(c);
+      setSync({ status: 'synced' });
+    } catch (e) {
+      setSync({ status: 'error', message: `Restaurado, mas não publicado para os hóspedes: ${(e as Error).message}` });
+    }
+  }, []);
 
   const value = useMemo(
-    () => ({ config, setConfig, patch, reset, restore, sync, retry: save, presence }),
-    [config, setConfig, patch, reset, restore, sync, save, presence],
+    () => ({ config, setConfig, patch, reset, restoreVersion, sync, retry: save, presence }),
+    [config, setConfig, patch, reset, restoreVersion, sync, save, presence],
   );
   return <HotelContext.Provider value={value}>{children}</HotelContext.Provider>;
 }

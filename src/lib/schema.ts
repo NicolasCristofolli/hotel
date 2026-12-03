@@ -5,8 +5,8 @@ import { supabase } from './supabase';
  * Database migration this version of the site expects (supabase/migrations/00NN_*.sql).
  * Each new migration bumps `app_schema_version()` in SQL and this number together.
  */
-export const EXPECTED_SCHEMA = 13;
-export const MIGRATION_FILE = 'supabase/migrations/0013_audit_log.sql';
+export const EXPECTED_SCHEMA = 15;
+export const MIGRATION_FILE = 'supabase/migrations/0015_invite_password.sql';
 
 let cached: Promise<number> | null = null;
 

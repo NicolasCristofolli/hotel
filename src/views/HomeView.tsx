@@ -11,6 +11,7 @@ import { useGuest } from '../state/GuestContext';
 import { useHotel, useNow } from '../state/HotelContext';
 import type { NoticePriority } from '../types';
 import { hotelKey } from '../lib/tenant';
+import { readJSON, writeJSON } from '../lib/storage';
 
 const DISMISS_KEY = hotelKey('guia-hospede:dismissed');
 
@@ -106,7 +107,7 @@ export function HomeView() {
 
 function NoticeCarousel() {
   const { config } = useHotel();
-  const [dismissed, setDismissed] = useState<string[]>(() => JSON.parse(sessionStorage.getItem(DISMISS_KEY) ?? '[]'));
+  const [dismissed, setDismissed] = useState<string[]>(() => readJSON<string[]>(DISMISS_KEY, [], 'session'));
   const [index, setIndex] = useState(0);
   const trackEvent = useTrack();
   const track = useRef<HTMLDivElement>(null);
@@ -120,7 +121,7 @@ function NoticeCarousel() {
     if (n) trackEvent('notice_dismiss', n.id, n.title);
     const next = [...dismissed, k];
     setDismissed(next);
-    sessionStorage.setItem(DISMISS_KEY, JSON.stringify(next));
+    writeJSON(DISMISS_KEY, next, 'session');
   };
 
   if (!notices.length) return null;

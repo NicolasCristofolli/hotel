@@ -10,6 +10,7 @@ import { useGuest } from '../state/GuestContext';
 import { useHotel, useNow } from '../state/HotelContext';
 import { useToast } from '../state/ToastContext';
 import { hotelKey } from '../lib/tenant';
+import { readJSON, writeJSON } from '../lib/storage';
 
 const REMIND_KEY = hotelKey('guia-hospede:reminders');
 
@@ -20,7 +21,7 @@ export function EventsView() {
   const track = useTrack();
   const now = useNow();
   const [offset, setOffset] = useState(0);
-  const [reminders, setReminders] = useState<string[]>(() => JSON.parse(localStorage.getItem(REMIND_KEY) ?? '[]'));
+  const [reminders, setReminders] = useState<string[]>(() => readJSON<string[]>(REMIND_KEY, []));
 
   const days = useMemo(
     () =>
@@ -57,7 +58,7 @@ export function EventsView() {
     );
     const next = reminders.includes(remindKey(e.id)) ? reminders : [...reminders, remindKey(e.id)];
     setReminders(next);
-    localStorage.setItem(REMIND_KEY, JSON.stringify(next));
+    writeJSON(REMIND_KEY, next);
     toast('Evento baixado', 'Abra o arquivo para salvar na sua agenda • aviso 15 min antes');
   };
 

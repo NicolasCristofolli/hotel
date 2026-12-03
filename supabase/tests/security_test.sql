@@ -31,13 +31,20 @@ grant execute on function test.sees_nothing(text, text) to anon, authenticated;
 -- ── Fixtures ────────────────────────────────────────────────────────
 -- Usuários: A1 owner do hotel A · A2 admin de A · A3 staff de A · B1 owner do hotel B
 --           P  admin da plataforma · X  logado sem vínculo nenhum
+--           M  admin de 2 hotéis com papéis diferentes: admin do oculto + staff do B
+--           N  convidado que abriu o link (last_sign_in_at) mas NUNCA criou senha
 insert into auth.users (id, email, last_sign_in_at) values
   ('00000000-0000-0000-0000-0000000000a1', 'a1@t', now()),
   ('00000000-0000-0000-0000-0000000000a2', 'a2@t', now()),
   ('00000000-0000-0000-0000-0000000000a3', 'a3@t', now()),
   ('00000000-0000-0000-0000-0000000000b1', 'b1@t', now()),
   ('00000000-0000-0000-0000-0000000000ff', 'p@t',  now()),
-  ('00000000-0000-0000-0000-0000000000cc', 'x@t',  now())
+  ('00000000-0000-0000-0000-0000000000cc', 'x@t',  now()),
+  ('00000000-0000-0000-0000-0000000000dd', 'm@t',  now())
+on conflict do nothing;
+update auth.users set encrypted_password = '$2a$10$hash' where encrypted_password is null;
+insert into auth.users (id, email, last_sign_in_at, encrypted_password) values
+  ('00000000-0000-0000-0000-0000000000ee', 'n@t', now(), '')
 on conflict do nothing;
 insert into auth.mfa_factors (user_id, status) select id, 'verified' from auth.users;
 
@@ -51,7 +58,9 @@ insert into public.hotel_admins (hotel_id, user_id, role) values
   ('hotel-a', '00000000-0000-0000-0000-0000000000a1', 'owner'),
   ('hotel-a', '00000000-0000-0000-0000-0000000000a2', 'admin'),
   ('hotel-a', '00000000-0000-0000-0000-0000000000a3', 'staff'),
-  ('hotel-b', '00000000-0000-0000-0000-0000000000b1', 'owner')
+  ('hotel-b', '00000000-0000-0000-0000-0000000000b1', 'owner'),
+  ('hotel-oculto', '00000000-0000-0000-0000-0000000000dd', 'admin'),
+  ('hotel-b', '00000000-0000-0000-0000-0000000000dd', 'staff')
 on conflict do nothing;
 insert into public.platform_admins (user_id) values ('00000000-0000-0000-0000-0000000000ff') on conflict do nothing;
 insert into public.analytics_events (hotel_id, type, target, label, sid) values
@@ -263,6 +272,23 @@ exception when insufficient_privilege then perform test.check(true, 'auditoria: 
 do $$ begin insert into public.audit_log (seq, action, prev_hash, hash) values (999, 'falso', '', '');
   perform test.check(false, 'auditoria: admin de hotel NÃO insere registro falso');
 exception when insufficient_privilege then perform test.check(true, 'auditoria: admin de hotel NÃO insere registro falso'); end $$;
+-- Restaurar versão (0014): sempre cria versão nova — o estado de antes (editado há segundos) fica no histórico
+do $$ declare before_n int; after_n int; cur jsonb; first_id bigint; kept boolean; begin
+  reset role;
+  select count(*), min(id) into before_n, first_id from public.hotel_config_versions where hotel_id = 'hotel-a';
+  select config into cur from public.hotels where id = 'hotel-a';
+  set role authenticated;
+  perform public.hotel_restore_version(first_id);
+  reset role;
+  select count(*) into after_n from public.hotel_config_versions where hotel_id = 'hotel-a';
+  select exists (select 1 from public.hotel_config_versions where hotel_id = 'hotel-a' and config = cur) into kept;
+  set role authenticated;
+  perform test.check(after_n = before_n + 1 and kept, 'versões: restaurar cria versão nova e guarda o estado anterior');
+end $$;
+do $$ declare vid bigint; begin
+  reset role; select id into vid from public.hotel_config_versions where hotel_id = 'hotel-b' limit 1; set role authenticated;
+  perform public.hotel_restore_version(vid); perform test.check(false, 'isolamento: A NÃO restaura versão do hotel B');
+exception when insufficient_privilege then perform test.check(true, 'isolamento: A NÃO restaura versão do hotel B'); end $$;
 do $$ begin update public.hotels set config = jsonb_build_object('big', repeat('x', 6000000)) where id = 'hotel-a';
   perform test.check(false, 'permissões: config gigante (6 MB) é recusada');
 exception when others then perform test.check(true, 'permissões: config gigante (6 MB) é recusada'); end $$;
@@ -294,11 +320,44 @@ exception when insufficient_privilege then perform test.check(true, 'sem víncul
 do $$ begin perform updated_by from public.hotels limit 1; perform test.check(false, 'sem vínculo: NÃO lê hotels.updated_by');
 exception when insufficient_privilege then perform test.check(true, 'sem vínculo: NÃO lê hotels.updated_by'); end $$;
 
+-- Owner de hotel NÃO é admin da plataforma: nenhuma função do /painel funciona para ele
+select set_config('request.jwt.claims', '{"role":"authenticated","sub":"00000000-0000-0000-0000-0000000000a1","aal":"aal2"}', false);
+select test.check(public.is_platform_admin() = false, 'painel: owner de hotel NÃO é admin da plataforma');
+select test.check(public.is_hotel_admin('hotel-b') = false, 'isolamento: owner de A NÃO conta como admin de B');
+select test.sees_nothing('select 1 from public.platform_admins', 'painel: owner de hotel NÃO vê a lista de admins da plataforma');
+do $$ begin perform public.platform_hotel_admins('hotel-a'); perform test.check(false, 'painel: owner NÃO lista admins (nem do próprio hotel) pela plataforma');
+exception when insufficient_privilege then perform test.check(true, 'painel: owner NÃO lista admins (nem do próprio hotel) pela plataforma'); end $$;
+do $$ begin perform public.platform_find_user('b1@t'); perform test.check(false, 'painel: owner NÃO procura usuários (função do convite)');
+exception when insufficient_privilege then perform test.check(true, 'painel: owner NÃO procura usuários (função do convite)'); end $$;
+do $$ begin perform public.platform_create_hotel('hotel-novo', 'Novo'); perform test.check(false, 'painel: owner NÃO cria hotel');
+exception when insufficient_privilege then perform test.check(true, 'painel: owner NÃO cria hotel'); end $$;
+do $$ begin perform public.platform_remove_admin('hotel-b', '00000000-0000-0000-0000-0000000000b1'); perform test.check(false, 'painel: owner NÃO remove admin de outro hotel');
+exception when insufficient_privilege then perform test.check(true, 'painel: owner NÃO remove admin de outro hotel'); end $$;
+do $$ begin perform public.platform_set_admin('hotel-a', '00000000-0000-0000-0000-0000000000cc', 'admin'); perform test.check(false, 'painel: owner NÃO adiciona admin nem no próprio hotel pela plataforma');
+exception when insufficient_privilege then perform test.check(true, 'painel: owner NÃO adiciona admin nem no próprio hotel pela plataforma'); end $$;
+
+-- Admin de 2 hotéis: cada vínculo vale só no seu hotel, com o seu papel
+select set_config('request.jwt.claims', '{"role":"authenticated","sub":"00000000-0000-0000-0000-0000000000dd","aal":"aal2"}', false);
+do $$ declare n int; begin update public.hotels set config = config || '{"m":1}' where id = 'hotel-oculto'; get diagnostics n = row_count;
+  perform test.check(n = 1, 'multi-hotel: M edita o hotel em que é admin'); end $$;
+do $$ declare n int; begin update public.hotels set config = config || '{"m":1}' where id = 'hotel-b'; get diagnostics n = row_count;
+  perform test.check(n = 0, 'multi-hotel: M NÃO edita o hotel em que é só staff (papel não "vaza" entre hotéis)'); end $$;
+do $$ declare n int; begin update public.hotels set config = config || '{"m":1}' where id = 'hotel-a'; get diagnostics n = row_count;
+  perform test.check(n = 0, 'multi-hotel: M NÃO edita hotel sem vínculo'); end $$;
+select test.check((select coalesce(bool_and(hotel_id in ('hotel-b', 'hotel-oculto')), true) from public.analytics_events), 'multi-hotel: M só lê analytics dos próprios hotéis');
+do $$ begin insert into storage.objects (bucket_id, name) values ('hotel-assets', 'hotel-b/m.png');
+  perform test.check(false, 'multi-hotel: M NÃO envia arquivo no hotel em que é staff');
+exception when insufficient_privilege then perform test.check(true, 'multi-hotel: M NÃO envia arquivo no hotel em que é staff'); end $$;
+do $$ begin perform public.platform_hotels(); perform test.check(false, 'multi-hotel: M NÃO usa /painel');
+exception when insufficient_privilege then perform test.check(true, 'multi-hotel: M NÃO usa /painel'); end $$;
+
 -- Super admin (aal2)
 select set_config('request.jwt.claims', '{"role":"authenticated","sub":"00000000-0000-0000-0000-0000000000ff","aal":"aal2"}', false);
 do $$ begin perform test.check((select count(*) from public.platform_hotels()) >= 3, 'super admin: lista todos os hotéis (nenhum hotel consegue quebrar o /painel)');
 exception when others then perform test.check(false, 'super admin: lista todos os hotéis (nenhum hotel consegue quebrar o /painel) — ' || sqlerrm); end $$;
 select test.check((select count(*) from public.platform_errors(7)) >= 2, 'erros: super admin vê os erros agrupados');
+select test.check((select has_password from public.platform_find_user('a1@t')), 'convite: quem tem senha aparece com has_password');
+select test.check((select signed_in and not has_password from public.platform_find_user('N@t ')), 'convite: quem abriu o link mas não criou senha ainda recebe link novo');
 do $$ begin perform public.platform_reset_2fa(auth.uid()); perform test.check(false, 'super admin: NÃO reseta a própria 2FA pelo painel');
 exception when others then perform test.check(true, 'super admin: NÃO reseta a própria 2FA pelo painel'); end $$;
 do $$ begin perform public.platform_create_hotel('painel', 'x'); perform test.check(false, 'super admin: endereço reservado é recusado');

@@ -15,7 +15,7 @@ alter default privileges in schema public grant all on sequences to anon, authen
 
 create schema auth;
 grant usage on schema auth to anon, authenticated, service_role;
-create table auth.users (id uuid primary key default gen_random_uuid(), email text, last_sign_in_at timestamptz);
+create table auth.users (id uuid primary key default gen_random_uuid(), email text, last_sign_in_at timestamptz, encrypted_password text);
 create table auth.mfa_factors (id uuid primary key default gen_random_uuid(), user_id uuid references auth.users on delete cascade, status text);
 create table auth.sessions (id uuid primary key default gen_random_uuid(), user_id uuid references auth.users on delete cascade);
 create function auth.uid() returns uuid language sql stable as $$

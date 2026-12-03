@@ -228,6 +228,8 @@ function describe(e: AuditEntry) {
       return 'Tirou da vitrine';
     case 'hotel.timezone':
       return `Mudou o fuso de ${d.antes} para ${e.target}`;
+    case 'hotel.restore':
+      return `Restaurou a versão de ${new Date(String(d.de)).toLocaleString('pt-BR')}`;
     case 'hotel.config':
       return `Editou o conteúdo do guia (${d.kb} KB)`;
     case 'admin.add':

@@ -22,7 +22,7 @@ const when = (iso: string) => {
  * saved as a new version, so a restore can itself be undone.
  */
 export function VersionHistory({ open, onClose }: { open: boolean; onClose: () => void }) {
-  const { restore } = useHotel();
+  const { restoreVersion } = useHotel();
   const toast = useToast();
   const [versions, setVersions] = useState<Version[] | null>(null);
   const [error, setError] = useState('');
@@ -60,15 +60,15 @@ export function VersionHistory({ open, onClose }: { open: boolean; onClose: () =
     if (!confirm(`Voltar o conteúdo do portal para a versão de ${when(v.saved_at)}?\n\nO estado atual continua guardado no histórico.`))
       return;
     setBusy(v.id);
-    const { data, error } = await supabase.rpc('hotel_version_config', { p_id: v.id });
-    setBusy(null);
-    if (error) return setError(error.message);
     try {
-      restore(data);
+      await restoreVersion(v.id);
       toast('Versão restaurada', when(v.saved_at));
       onClose();
     } catch (e) {
-      setError((e as Error).message);
+      const msg = (e as Error).message;
+      setError(/hotel_restore_version|Could not find/i.test(msg) ? 'Falta rodar a migração 0014 no banco.' : msg);
+    } finally {
+      setBusy(null);
     }
   };
 
