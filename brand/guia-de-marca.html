@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Hotel Guia — Guia de marca</title>
+<style>
+  @font-face { font-family: Outfit; font-weight: 300; src: url(fontes/outfit-latin-300-normal.woff2); }
+  @font-face { font-family: Outfit; font-weight: 400; src: url(fontes/outfit-latin-400-normal.woff2); }
+  @font-face { font-family: Outfit; font-weight: 600; src: url(fontes/outfit-latin-600-normal.woff2); }
+  @font-face { font-family: Cormorant; font-style: italic; font-weight: 500; src: url(fontes/cormorant-garamond-latin-500-italic.woff2); }
+  :root { --plum:#914E56; --eggplant:#4D303F; --blueberry:#2F2A35; --lemon:#E6D389; --egg:#F8E8CC; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Outfit, system-ui, sans-serif; color: var(--blueberry); background: var(--egg); line-height: 1.5; }
+  header { background: var(--blueberry); color: var(--egg); padding: 72px 8vw 64px; }
+  header img { height: 72px; }
+  header p { font-family: Cormorant, serif; font-style: italic; font-size: 30px; color: var(--lemon); margin: 28px 0 0; }
+  section { padding: 56px 8vw; border-bottom: 1px solid #914e5633; }
+  h2 { font-weight: 600; font-size: 13px; letter-spacing: .16em; text-transform: uppercase; color: var(--plum); margin: 0 0 24px; }
+  h3 { font-weight: 600; margin: 0 0 6px; }
+  p { max-width: 64ch; }
+  .grid { display: grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+  .tile { border-radius: 18px; padding: 36px; display: grid; place-items: center; min-height: 200px; }
+  .tile img { max-width: 100%; max-height: 120px; }
+  .tile.dark { background: var(--blueberry); } .tile.light { background: #fff6e6; } .tile.egg { background: var(--eggplant); }
+  .swatches { display: grid; grid-template-columns: 1.4fr 1.2fr 1fr 1fr 1fr; border-radius: 18px; overflow: hidden; }
+  .sw { padding: 22px; min-height: 180px; display: flex; flex-direction: column; justify-content: end; font-size: 14px; }
+  .sw b { font-size: 18px; font-weight: 600; } .sw small { opacity: .8; }
+  .type { display: grid; gap: 28px; grid-template-columns: 1fr 1fr; }
+  .type .big { font-size: 56px; line-height: 1.1; }
+  .serif { font-family: Cormorant, serif; font-style: italic; }
+  .do { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; font-size: 15px; }
+  .do div { background: #fff6e6; border-radius: 12px; padding: 14px 16px; }
+  .print { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 28px; align-items: start; }
+  .print img { width: 100%; border-radius: 6px; box-shadow: 0 10px 30px #2f2a3533; }
+  .print .round img { border-radius: 50%; }
+  ul { padding-left: 18px; } li { margin: 4px 0; }
+  @media (max-width: 720px) { .swatches { grid-template-columns: 1fr 1fr; } .type { grid-template-columns: 1fr; } }
+  @font-face { font-family: Fredoka; font-weight: 600; src: url(fontes/fredoka-latin-600-normal.woff2); }
+  @font-face { font-family: DMSerif; src: url(fontes/dm-serif-display-latin-400-normal.woff2); }
+  .concept h3 { font-size: 26px; margin-bottom: 4px; } .concept .tag { display:inline-block; background: var(--lemon); color: var(--blueberry); font-size: 12px; font-weight: 600; letter-spacing: .12em; padding: 3px 10px; border-radius: 99px; vertical-align: middle; margin-left: 8px; }
+  .row { display: grid; grid-template-columns: 1.3fr 1.3fr .8fr .8fr .8fr; gap: 16px; align-items: stretch; margin-top: 20px; }
+  .row .tile { min-height: 170px; padding: 24px; }
+  .row .tile img { max-height: 110px; }
+  .row .ph img { width: 100%; max-height: none; border-radius: 6px; box-shadow: 0 8px 20px #2f2a3533; }
+  .row .ph.round img { border-radius: 50%; }
+  .row .ph { padding: 0; min-height: 0; background: none; }
+  @media (max-width: 900px) { .row { grid-template-columns: 1fr 1fr; } }
+</style>
+</head>
+<body>
+<header><img src="conceitos/hibrido/logo/logo-escuro.svg" alt="hotelguia" style="height:84px" /><p>Quatro caminhos de marca para o Hotel Guia — mesma paleta.</p></header>
+<section class="concept"><h3>Cloche espiando</h3><p>A tampa de serviço levanta e dois olhinhos espiam: “o que vai ser hoje?”. Simpática, memorável e com cara de serviço de quarto. Fonte arredondada (Fredoka) — combina com um tom leve e próximo.</p>
+  <div class="row">
+    <div class="tile light"><img src="conceitos/cloche/logo/logo-claro.svg" alt="" /></div>
+    <div class="tile dark"><img src="conceitos/cloche/logo/logo-escuro.svg" alt="" /></div>
+    <div class="tile light" style="gap:10px;grid-auto-flow:column"><img src="conceitos/cloche/icone/icone-app.svg" style="height:96px" alt="" /><img src="conceitos/cloche/icone/favicon.svg" style="height:32px" alt="" /><img src="conceitos/cloche/icone/favicon.svg" style="height:16px" alt="" /></div>
+    <div class="tile ph round"><img src="conceitos/cloche/impressao/bottom-58mm.png" alt="" /></div>
+    <div class="tile ph"><img src="conceitos/cloche/impressao/acrilico-10x15.png" alt="" /></div>
+  </div></section>
+<section class="concept"><h3>O sino da recepção</h3><p>O pingo do “i” de guia vira a campainha de balcão, o símbolo de “chamar a recepção” — que é o que o app faz. Serifa elegante (DM Serif Display); o sino sozinho é o ícone.</p>
+  <div class="row">
+    <div class="tile light"><img src="conceitos/sino/logo/logo-claro.svg" alt="" /></div>
+    <div class="tile dark"><img src="conceitos/sino/logo/logo-escuro.svg" alt="" /></div>
+    <div class="tile light" style="gap:10px;grid-auto-flow:column"><img src="conceitos/sino/icone/icone-app.svg" style="height:96px" alt="" /><img src="conceitos/sino/icone/favicon.svg" style="height:32px" alt="" /><img src="conceitos/sino/icone/favicon.svg" style="height:16px" alt="" /></div>
+    <div class="tile ph round"><img src="conceitos/sino/impressao/bottom-58mm.png" alt="" /></div>
+    <div class="tile ph"><img src="conceitos/sino/impressao/acrilico-10x15.png" alt="" /></div>
+  </div></section>
+<section class="concept"><h3>Híbrido: cloche + serifa</h3><p>O ícone da cloche espiando com a tipografia serifada do sino — o pingo do “i” fica normal. Une o carisma do personagem à elegância de hotelaria.</p>
+  <div class="row">
+    <div class="tile light"><img src="conceitos/hibrido/logo/logo-claro.svg" alt="" /></div>
+    <div class="tile dark"><img src="conceitos/hibrido/logo/logo-escuro.svg" alt="" /></div>
+    <div class="tile light" style="gap:10px;grid-auto-flow:column"><img src="conceitos/hibrido/icone/icone-app.svg" style="height:96px" alt="" /><img src="conceitos/hibrido/icone/favicon.svg" style="height:32px" alt="" /><img src="conceitos/hibrido/icone/favicon.svg" style="height:16px" alt="" /></div>
+    <div class="tile ph round"><img src="conceitos/hibrido/impressao/bottom-58mm.png" alt="" /></div>
+    <div class="tile ph"><img src="conceitos/hibrido/impressao/acrilico-10x15.png" alt="" /></div>
+  </div></section>
+<section class="concept"><h3>Chave no mapa</h3><p>Alfinete de mapa (o guia, o “estou aqui”) com buraco de fechadura (o quarto). Mais neutro e institucional; “hotel guia” em Outfit.</p>
+  <div class="row">
+    <div class="tile light"><img src="conceitos/chave/logo/logo-claro.svg" alt="" /></div>
+    <div class="tile dark"><img src="conceitos/chave/logo/logo-escuro.svg" alt="" /></div>
+    <div class="tile light" style="gap:10px;grid-auto-flow:column"><img src="conceitos/chave/icone/icone-app.svg" style="height:96px" alt="" /><img src="conceitos/chave/icone/favicon.svg" style="height:32px" alt="" /><img src="conceitos/chave/icone/favicon.svg" style="height:16px" alt="" /></div>
+    <div class="tile ph round"><img src="conceitos/chave/impressao/bottom-58mm.png" alt="" /></div>
+    <div class="tile ph"><img src="conceitos/chave/impressao/acrilico-10x15.png" alt="" /></div>
+  </div></section>
+<section>
+  <h2>Cores</h2>
+  <div class="swatches">
+    <div class="sw" style="background:#4D303F;color:#F8E8CC"><b>Eggplant</b><small>#4D303F · principal</small></div>
+    <div class="sw" style="background:#2F2A35;color:#F8E8CC"><b>Blueberry</b><small>#2F2A35 · textos e fundos escuros</small></div>
+    <div class="sw" style="background:#914E56;color:#F8E8CC"><b>Almost Plum</b><small>#914E56 · acento</small></div>
+    <div class="sw" style="background:#E6D389;color:#2F2A35"><b>Lemon Tart</b><small>#E6D389 · destaque, símbolo</small></div>
+    <div class="sw" style="background:#F8E8CC;color:#2F2A35;box-shadow:inset 0 0 0 1px #914e5633"><b>Egg White</b><small>#F8E8CC · fundo claro</small></div>
+  </div>
+  <p style="margin-top:20px">Proporção sugerida: 60% Egg White ou Eggplant (fundo), 25% Blueberry (texto), 10% Almost Plum, 5% Lemon Tart.
+  Lemon Tart é luz: use em pontos pequenos (símbolo, botão, um destaque), nunca como texto sobre Egg White — o contraste é baixo.</p>
+  <p><b>Impressão (CMYK aproximado, confirme com a gráfica):</b> Eggplant 45 80 45 55 · Blueberry 70 70 50 65 · Almost Plum 30 75 55 20 · Lemon Tart 10 12 55 0 · Egg White 2 8 22 0.</p>
+</section>
+
+<section>
+  <h2>Tipografia</h2>
+  <div class="type">
+    <div><div class="big" style="font-family:DMSerif">DM Serif Display</div><p>Logotipo dos conceitos sino e híbrido, e títulos de destaque. Alto contraste, cara de hotel.</p></div>
+    <div><div class="big" style="font-family:Fredoka;font-weight:600">Fredoka</div><p>Logotipo e títulos do conceito cloche. Arredondada e amigável.</p></div>
+    <div><div class="big" style="font-weight:600">Outfit</div><p>Texto de apoio, subtítulos em caixa alta espaçada (“GUIA DO HÓSPEDE”), interface. Pesos 300–600. Também é o logotipo do conceito chave.</p></div>
+    <div><div class="big serif">Cormorant Garamond</div><p>Itálico para frases de acolhimento no conceito chave. Use com moderação.</p></div>
+  </div>
+</section>
+
+<section>
+  <h2>Peças NFC</h2>
+  <div class="print">
+    <div class="round"><img src="conceitos/hibrido/impressao/bottom-58mm.png" alt="" /><h3 style="margin-top:16px">Botton 58 mm</h3>
+      <ul><li>Arte: círculo de 70 mm (6 mm dobram para trás).</li><li>Área segura: 48 mm — nada importante fora dela.</li><li>Topo do arco: “GUIA DO HÓSPEDE” ou o nome do hotel.</li></ul></div>
+    <div><img src="conceitos/hibrido/impressao/acrilico-10x15.png" alt="" /><h3 style="margin-top:16px">Display de acrílico 10 × 15 cm</h3>
+      <ul><li>Arte: 106 × 156 mm (3 mm de sangria), margem segura de 5 mm.</li><li>A etiqueta NFC vai atrás do círculo escuro (marcado no arquivo <i>-guias</i>).</li><li>O QR Code é o plano B para celulares sem NFC.</li></ul></div>
+  </div>
+</section>
+</body>
+</html>
