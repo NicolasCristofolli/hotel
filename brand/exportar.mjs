@@ -23,32 +23,33 @@ const size = (svg) => {
 const browser = await chromium.launch();
 const page = await browser.newPage();
 
-// Logos: PNG com fundo transparente, 1200 px de largura.
-for (const file of walk(join(HERE, 'logo'))) {
+const all = walk(join(HERE, 'conceitos'));
+
+// Logos: PNG com fundo transparente (1200 px de largura; símbolo 600 px).
+for (const file of all.filter((f) => f.includes('/logo/'))) {
   const svg = readFileSync(file, 'utf8');
   const { w, h } = size(svg);
   const W = file.includes('simbolo') ? 600 : 1200;
   const H = Math.round((W * h) / w);
   await page.setViewportSize({ width: W, height: H });
-  await page.setContent(
-    `<style>html,body{margin:0;background:transparent}svg{display:block;width:${W}px;height:${H}px}</style>${svg}`,
-  );
+  await page.setContent(`<style>html,body{margin:0;background:transparent}svg{display:block;width:${W}px;height:${H}px}</style>${svg}`);
   await page.screenshot({ path: file.replace(/\.svg$/, '.png'), omitBackground: true });
 }
 
 // Ícones: tamanhos usuais de app/web.
-const iconSizes = { 'icone-app': [1024, 512, 192, 180], 'icone-app-quadrado': [1024], 'icone-app-claro': [512], 'icone-app-blueberry': [512], favicon: [32, 48] };
-for (const [name, sizes] of Object.entries(iconSizes)) {
-  const svg = readFileSync(join(HERE, 'icone', `${name}.svg`), 'utf8');
-  for (const s of sizes) {
+const iconSizes = { 'icone-app': [1024, 512, 192, 180], 'icone-app-quadrado': [1024], favicon: [32, 48] };
+for (const file of all.filter((f) => f.includes('/icone/'))) {
+  const name = file.split('/').pop().replace(/\.svg$/, '');
+  const svg = readFileSync(file, 'utf8');
+  for (const s of iconSizes[name] ?? [512]) {
     await page.setViewportSize({ width: s, height: s });
     await page.setContent(`<style>html,body{margin:0;background:transparent}svg{display:block;width:${s}px;height:${s}px}</style>${svg}`);
-    await page.screenshot({ path: join(HERE, 'icone', `${name}-${s}.png`), omitBackground: true });
+    await page.screenshot({ path: file.replace(/\.svg$/, `-${s}.png`), omitBackground: true });
   }
 }
 
 // Impressão: PDF vetorial no tamanho real (mm) + PNG 300 dpi.
-for (const file of walk(join(HERE, 'impressao'))) {
+for (const file of all.filter((f) => f.includes('/impressao/'))) {
   const svg = readFileSync(file, 'utf8');
   const { w, h } = size(svg);
   const css = `@page{size:${w}mm ${h}mm;margin:0}html,body{margin:0}svg{display:block;width:${w}mm;height:${h}mm}`;

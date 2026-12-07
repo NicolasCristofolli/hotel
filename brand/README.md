@@ -1,13 +1,23 @@
 # Identidade visual — Hotel Guia
 
-Abra **`guia-de-marca.html`** no navegador para ver tudo (conceito, logo, ícone, cores, tipografia e peças NFC).
+Abra **`guia-de-marca.html`** no navegador para comparar os quatro conceitos lado a lado.
 
-| Pasta        | Conteúdo                                                                                  |
-| ------------ | ----------------------------------------------------------------------------------------- |
-| `logo/`      | Logo horizontal, vertical e só o símbolo — versões claro, escuro e monocromáticas (SVG + PNG) |
-| `icone/`     | Ícone de app (1024/512/192/180 px), versão quadrada para lojas e favicon                  |
-| `impressao/` | Botton 58 mm e acrílico 10×15 cm: SVG, **PDF vetorial para a gráfica** e PNG 300 dpi      |
-| `fontes/`    | Outfit e Cormorant Garamond (licença OFL, uso comercial livre)                            |
+| Conceito  | Ideia                                                                          |
+| --------- | ------------------------------------------------------------------------------ |
+| `cloche`  | Cloche (tampa de serviço) espiando com olhinhos + "hotelguia" em Fredoka + "o que vai ser hoje?" |
+| `sino`    | "hotelguia" em DM Serif Display com o pingo do i virando sino de recepção     |
+| `hibrido` | Ícone da cloche + tipografia do sino (pingo do i normal)                      |
+| `chave`   | Alfinete de mapa com buraco de fechadura + "hotel guia" em Outfit             |
+
+Cada conceito, em `conceitos/<conceito>/`, tem:
+
+| Pasta        | Conteúdo                                                                              |
+| ------------ | ------------------------------------------------------------------------------------- |
+| `logo/`      | Logo principal, vertical (exceto sino) e símbolo — claro e escuro (SVG + PNG)         |
+| `icone/`     | Ícone de app (1024/512/192/180 px), versão quadrada para lojas e favicon              |
+| `impressao/` | Botton 58 mm e acrílico 10×15 cm: SVG, **PDF vetorial para a gráfica** e PNG 300 dpi  |
+
+`fontes/` traz Outfit, Fredoka, DM Serif Display e Cormorant Garamond (licença OFL, uso comercial livre).
 
 Cada peça de impressão tem um arquivo `-guias` (magenta = corte/sangria, azul = tamanho final, verde = área segura,
 tracejado magenta no acrílico = onde colar a etiqueta NFC). **Mande para a gráfica o arquivo sem `-guias`.**
@@ -15,13 +25,13 @@ tracejado magenta no acrílico = onde colar a etiqueta NFC). **Mande para a grá
 ## Arte personalizada por hotel
 
 ```bash
-pip install fonttools brotli qrcode
-python3 brand/gerar.py --hotel vale-sereno --nome "Pousada Vale Sereno"
+pip install fonttools brotli qrcode uharfbuzz
+python3 brand/gerar.py --conceito hibrido --hotel vale-sereno --nome "Pousada Vale Sereno"
 node brand/exportar.mjs
 ```
 
-Gera em `impressao/hoteis/<id>/` o botton com o nome do hotel no arco e o acrílico com nome + QR Code de
-`hotelguia.com.br/<id>`. Sem argumentos, `gerar.py` refaz logos, ícones e as artes padrão.
+Gera em `conceitos/<conceito>/impressao/hoteis/<id>/` o botton com o nome do hotel no arco e o acrílico com nome + QR Code de
+`hotelguia.com.br/<id>` (sem `--conceito`, gera para todos). Sem argumentos, `gerar.py` refaz tudo.
 
 ## Especificações para a gráfica
 

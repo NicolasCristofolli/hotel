@@ -36,49 +36,52 @@
   .print .round img { border-radius: 50%; }
   ul { padding-left: 18px; } li { margin: 4px 0; }
   @media (max-width: 720px) { .swatches { grid-template-columns: 1fr 1fr; } .type { grid-template-columns: 1fr; } }
+  @font-face { font-family: Fredoka; font-weight: 600; src: url(fontes/fredoka-latin-600-normal.woff2); }
+  @font-face { font-family: DMSerif; src: url(fontes/dm-serif-display-latin-400-normal.woff2); }
+  .concept h3 { font-size: 26px; margin-bottom: 4px; } .concept .tag { display:inline-block; background: var(--lemon); color: var(--blueberry); font-size: 12px; font-weight: 600; letter-spacing: .12em; padding: 3px 10px; border-radius: 99px; vertical-align: middle; margin-left: 8px; }
+  .row { display: grid; grid-template-columns: 1.3fr 1.3fr .8fr .8fr .8fr; gap: 16px; align-items: stretch; margin-top: 20px; }
+  .row .tile { min-height: 170px; padding: 24px; }
+  .row .tile img { max-height: 110px; }
+  .row .ph img { width: 100%; max-height: none; border-radius: 6px; box-shadow: 0 8px 20px #2f2a3533; }
+  .row .ph.round img { border-radius: 50%; }
+  .row .ph { padding: 0; min-height: 0; background: none; }
+  @media (max-width: 900px) { .row { grid-template-columns: 1fr 1fr; } }
 </style>
 </head>
 <body>
-<header>
-  <img src="logo/logo-horizontal-escuro.svg" alt="hotel guia" />
-  <p>O guia digital do seu hotel — na palma da mão.</p>
-</header>
-
-<section>
-  <h2>Conceito</h2>
-  <p>O símbolo une um <b>alfinete de mapa</b> (o guia, a localização, o "estou aqui") a um <b>buraco de fechadura</b>
-  (o quarto, a chave, a hospitalidade). É uma forma simples, que funciona de 16 px no favicon a um botton de 58 mm.
-  O nome é escrito em minúsculas: <i>hotel</i> leve, <b>guia</b> em seminegrito — o destaque fica no que entregamos.</p>
-</section>
-
-<section>
-  <h2>Logo</h2>
-  <div class="grid">
-    <div class="tile light"><img src="logo/logo-horizontal-claro.svg" alt="" /></div>
-    <div class="tile dark"><img src="logo/logo-horizontal-escuro.svg" alt="" /></div>
-    <div class="tile light"><img src="logo/logo-vertical-claro.svg" alt="" /></div>
-    <div class="tile egg"><img src="logo/logo-vertical-escuro.svg" alt="" /></div>
-    <div class="tile light"><img src="logo/logo-horizontal-mono-escuro.svg" alt="" /></div>
-    <div class="tile dark"><img src="logo/logo-horizontal-mono-claro.svg" alt="" /></div>
-  </div>
-  <div class="do" style="margin-top:24px">
-    <div>✔ Área de respiro mínima: a largura da cabeça do alfinete em volta do logo.</div>
-    <div>✔ Tamanho mínimo: 24 mm (impresso) ou 120 px (tela) de largura no horizontal.</div>
-    <div>✘ Não distorcer, girar, aplicar sombra ou trocar as cores fora da paleta.</div>
-    <div>✘ Não usar o logo claro sobre Egg White nem o escuro sobre Blueberry.</div>
-  </div>
-</section>
-
-<section>
-  <h2>Ícone</h2>
-  <div class="grid">
-    <div class="tile light"><img src="icone/icone-app.svg" alt="" style="max-height:140px" /></div>
-    <div class="tile light"><img src="icone/icone-app-claro.svg" alt="" style="max-height:140px" /></div>
-    <div class="tile light"><img src="icone/icone-app-blueberry.svg" alt="" style="max-height:140px" /></div>
-    <div class="tile light" style="gap:12px;grid-auto-flow:column"><img src="icone/favicon.svg" style="height:48px" alt="" /><img src="icone/favicon.svg" style="height:32px" alt="" /><img src="icone/favicon.svg" style="height:16px" alt="" /></div>
-  </div>
-</section>
-
+<header><img src="conceitos/hibrido/logo/logo-escuro.svg" alt="hotelguia" style="height:84px" /><p>Quatro caminhos de marca para o Hotel Guia — mesma paleta.</p></header>
+<section class="concept"><h3>Cloche espiando</h3><p>A tampa de serviço levanta e dois olhinhos espiam: “o que vai ser hoje?”. Simpática, memorável e com cara de serviço de quarto. Fonte arredondada (Fredoka) — combina com um tom leve e próximo.</p>
+  <div class="row">
+    <div class="tile light"><img src="conceitos/cloche/logo/logo-claro.svg" alt="" /></div>
+    <div class="tile dark"><img src="conceitos/cloche/logo/logo-escuro.svg" alt="" /></div>
+    <div class="tile light" style="gap:10px;grid-auto-flow:column"><img src="conceitos/cloche/icone/icone-app.svg" style="height:96px" alt="" /><img src="conceitos/cloche/icone/favicon.svg" style="height:32px" alt="" /><img src="conceitos/cloche/icone/favicon.svg" style="height:16px" alt="" /></div>
+    <div class="tile ph round"><img src="conceitos/cloche/impressao/bottom-58mm.png" alt="" /></div>
+    <div class="tile ph"><img src="conceitos/cloche/impressao/acrilico-10x15.png" alt="" /></div>
+  </div></section>
+<section class="concept"><h3>O sino da recepção</h3><p>O pingo do “i” de guia vira a campainha de balcão, o símbolo de “chamar a recepção” — que é o que o app faz. Serifa elegante (DM Serif Display); o sino sozinho é o ícone.</p>
+  <div class="row">
+    <div class="tile light"><img src="conceitos/sino/logo/logo-claro.svg" alt="" /></div>
+    <div class="tile dark"><img src="conceitos/sino/logo/logo-escuro.svg" alt="" /></div>
+    <div class="tile light" style="gap:10px;grid-auto-flow:column"><img src="conceitos/sino/icone/icone-app.svg" style="height:96px" alt="" /><img src="conceitos/sino/icone/favicon.svg" style="height:32px" alt="" /><img src="conceitos/sino/icone/favicon.svg" style="height:16px" alt="" /></div>
+    <div class="tile ph round"><img src="conceitos/sino/impressao/bottom-58mm.png" alt="" /></div>
+    <div class="tile ph"><img src="conceitos/sino/impressao/acrilico-10x15.png" alt="" /></div>
+  </div></section>
+<section class="concept"><h3>Híbrido: cloche + serifa</h3><p>O ícone da cloche espiando com a tipografia serifada do sino — o pingo do “i” fica normal. Une o carisma do personagem à elegância de hotelaria.</p>
+  <div class="row">
+    <div class="tile light"><img src="conceitos/hibrido/logo/logo-claro.svg" alt="" /></div>
+    <div class="tile dark"><img src="conceitos/hibrido/logo/logo-escuro.svg" alt="" /></div>
+    <div class="tile light" style="gap:10px;grid-auto-flow:column"><img src="conceitos/hibrido/icone/icone-app.svg" style="height:96px" alt="" /><img src="conceitos/hibrido/icone/favicon.svg" style="height:32px" alt="" /><img src="conceitos/hibrido/icone/favicon.svg" style="height:16px" alt="" /></div>
+    <div class="tile ph round"><img src="conceitos/hibrido/impressao/bottom-58mm.png" alt="" /></div>
+    <div class="tile ph"><img src="conceitos/hibrido/impressao/acrilico-10x15.png" alt="" /></div>
+  </div></section>
+<section class="concept"><h3>Chave no mapa</h3><p>Alfinete de mapa (o guia, o “estou aqui”) com buraco de fechadura (o quarto). Mais neutro e institucional; “hotel guia” em Outfit.</p>
+  <div class="row">
+    <div class="tile light"><img src="conceitos/chave/logo/logo-claro.svg" alt="" /></div>
+    <div class="tile dark"><img src="conceitos/chave/logo/logo-escuro.svg" alt="" /></div>
+    <div class="tile light" style="gap:10px;grid-auto-flow:column"><img src="conceitos/chave/icone/icone-app.svg" style="height:96px" alt="" /><img src="conceitos/chave/icone/favicon.svg" style="height:32px" alt="" /><img src="conceitos/chave/icone/favicon.svg" style="height:16px" alt="" /></div>
+    <div class="tile ph round"><img src="conceitos/chave/impressao/bottom-58mm.png" alt="" /></div>
+    <div class="tile ph"><img src="conceitos/chave/impressao/acrilico-10x15.png" alt="" /></div>
+  </div></section>
 <section>
   <h2>Cores</h2>
   <div class="swatches">
@@ -96,17 +99,19 @@
 <section>
   <h2>Tipografia</h2>
   <div class="type">
-    <div><div class="big" style="font-weight:600">Outfit</div><p>Títulos, interface, logotipo e textos curtos. Pesos 300, 400, 500 e 600. Geométrica, amigável e muito legível no celular.</p></div>
-    <div><div class="big serif">Cormorant Garamond</div><p>Itálico para frases de acolhimento e chamadas ("na palma da mão"). Traz o toque de hotelaria. Use com moderação.</p></div>
+    <div><div class="big" style="font-family:DMSerif">DM Serif Display</div><p>Logotipo dos conceitos sino e híbrido, e títulos de destaque. Alto contraste, cara de hotel.</p></div>
+    <div><div class="big" style="font-family:Fredoka;font-weight:600">Fredoka</div><p>Logotipo e títulos do conceito cloche. Arredondada e amigável.</p></div>
+    <div><div class="big" style="font-weight:600">Outfit</div><p>Texto de apoio, subtítulos em caixa alta espaçada (“GUIA DO HÓSPEDE”), interface. Pesos 300–600. Também é o logotipo do conceito chave.</p></div>
+    <div><div class="big serif">Cormorant Garamond</div><p>Itálico para frases de acolhimento no conceito chave. Use com moderação.</p></div>
   </div>
 </section>
 
 <section>
   <h2>Peças NFC</h2>
   <div class="print">
-    <div class="round"><img src="impressao/bottom-58mm.png" alt="" /><h3 style="margin-top:16px">Botton 58 mm</h3>
+    <div class="round"><img src="conceitos/hibrido/impressao/bottom-58mm.png" alt="" /><h3 style="margin-top:16px">Botton 58 mm</h3>
       <ul><li>Arte: círculo de 70 mm (6 mm dobram para trás).</li><li>Área segura: 48 mm — nada importante fora dela.</li><li>Topo do arco: “GUIA DO HÓSPEDE” ou o nome do hotel.</li></ul></div>
-    <div><img src="impressao/acrilico-10x15.png" alt="" /><h3 style="margin-top:16px">Display de acrílico 10 × 15 cm</h3>
+    <div><img src="conceitos/hibrido/impressao/acrilico-10x15.png" alt="" /><h3 style="margin-top:16px">Display de acrílico 10 × 15 cm</h3>
       <ul><li>Arte: 106 × 156 mm (3 mm de sangria), margem segura de 5 mm.</li><li>A etiqueta NFC vai atrás do círculo escuro (marcado no arquivo <i>-guias</i>).</li><li>O QR Code é o plano B para celulares sem NFC.</li></ul></div>
   </div>
 </section>
