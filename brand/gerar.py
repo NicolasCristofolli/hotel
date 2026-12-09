@@ -3,14 +3,14 @@
 
 Há quatro conceitos de marca (pasta brand/conceitos/<conceito>/):
   chave    alfinete de mapa com buraco de fechadura + "hotel guia" em Outfit
-  cloche   cloche espiando com olhinhos + "hotelguia" arredondado (Fredoka) + "o que vai ser hoje?"
+  sineta   sineta de balcão com carinha (olhos) + "hotelguia" arredondado (Fredoka) + "o que vai ser hoje?"
   sino     "hotelguia" serifado (DM Serif Display) com o pingo do i virando sino de recepção
-  hibrido  o ícone da cloche com a tipografia do sino (pingo do i normal)
+  hibrido  a sineta com carinha com a tipografia do sino (pingo do i normal)
 
 Uso:
   python3 brand/gerar.py                       # todos os conceitos: logos, ícones e artes padrão
-  python3 brand/gerar.py --conceito cloche     # só um conceito
-  python3 brand/gerar.py --conceito cloche --hotel vale-sereno --nome "Pousada Vale Sereno"
+  python3 brand/gerar.py --conceito sineta     # só um conceito
+  python3 brand/gerar.py --conceito sineta --hotel vale-sereno --nome "Pousada Vale Sereno"
                                                # botton + acrílico personalizados (QR do hotel)
 
 Depois rode `node brand/exportar.mjs` para gerar PNG e PDF a partir dos SVG.
@@ -168,26 +168,27 @@ def sym_chave(x, y, h, c):
     return _place(x, y, h, 120, p(c['main'], PIN + KEYHOLE, 'fill-rule="evenodd" '))
 
 
-# Cloche (tampa de serviço) levantada, com olhinhos espiando (grade 120 × 76)
-def sym_cloche(x, y, h, c):
-    dome = (
-        p(c['main'], 'M0 0A40 34 0 0 1 80 0Z')
-        + f'<rect x="-5" y="-4" width="90" height="7" rx="3.5" fill="{c["main"]}"/>'
-        + f'<rect x="37" y="-38" width="6" height="6" fill="{c["main"]}"/>'
-        + f'<circle cx="40" cy="-41" r="6.5" fill="{c["main"]}"/>'
-        + f'<path d="M15 -12A27 23 0 0 1 31 -27" fill="none" stroke="{c["eye"]}" stroke-width="4.2" '
-        f'stroke-linecap="round" opacity="0.55"/>'
+# Sineta de balcão com carinha: olhos na cúpula + "ding" saindo do botão (grade 120 × 90)
+def sym_sineta(x, y, h, c):
+    m = c['main']
+    ding = ''.join(
+        f'<path d="{d}" fill="none" stroke="{m}" stroke-width="4" stroke-linecap="round"/>'
+        for d in ('M38 13L44 19', 'M33 24L41 26', 'M82 13L76 19', 'M87 24L79 26')
     )
     eyes = ''.join(
-        f'<circle cx="{ex}" cy="60" r="6.2" fill="{c["eye"]}"/><circle cx="{ex - 1.7}" cy="59" r="3.1" fill="{c["pupil"]}"/>'
-        for ex in (73, 87)
+        f'<circle cx="{ex}" cy="57" r="7.6" fill="{c["eye"]}"/><circle cx="{ex + 0.6}" cy="55.4" r="3.9" fill="{c["pupil"]}"/>'
+        for ex in (49, 71)
     )
     body = (
-        eyes
-        + f'<g transform="translate(15 62) rotate(-12)">{dome}</g>'
-        + f'<rect x="4" y="68" width="112" height="8" rx="4" fill="{c["base"]}"/>'
+        ding
+        + f'<ellipse cx="60" cy="13" rx="9" ry="4.2" fill="{m}"/>'
+        + f'<rect x="57" y="14" width="6" height="11" fill="{m}"/>'
+        + f'<path fill="{m}" d="M20 75A40 42 0 0 1 100 75Z"/>'
+        + f'<path d="M30 58A30 30 0 0 1 42 40" fill="none" stroke="{c["eye"]}" stroke-width="4" stroke-linecap="round" opacity="0.5"/>'
+        + eyes
+        + f'<rect x="6" y="78" width="108" height="9" rx="4.5" fill="{c["base"]}"/>'
     )
-    return _place(x, y, h, 76, body)
+    return _place(x, y, h, 90, body)
 
 
 # Sino de balcão / campainha de recepção (grade 100 × 72)
@@ -213,7 +214,7 @@ def name_chave(x, y, size, c):
     return p(c['text'], a) + p(c['accent'], b), x2 + SEMI.width('guia', size, -0.01) - x
 
 
-def name_cloche(x, y, size, c):
+def name_fredoka(x, y, size, c):
     return p(c['text'], FREDOKA.line('hotelguia', size, x, y, track=-0.015)), FREDOKA.width('hotelguia', size, -0.015)
 
 
@@ -268,7 +269,7 @@ class Concept:
         else:
             bottom = size * 0.2
         block_h = bottom - top
-        sh = max(block_h * 1.0, size * 1.25) if self.sub else size * 1.33
+        sh = max(block_h * 1.12, size * 1.4) if self.sub else size * 1.33
         sw = sh * self.aspect
         gap = size * 0.32
         H = max(sh, block_h)
@@ -331,13 +332,13 @@ class Chave(Concept):
     name = staticmethod(name_chave)
 
 
-class Cloche(Concept):
-    key, title = 'cloche', 'Cloche espiando'
-    aspect = 120 / 76
+class Sineta(Concept):
+    key, title = 'sineta', 'Sineta com carinha'
+    aspect = 120 / 90
     sub = ('o que vai ser hoje?', FREDOKA_MED, 0.36, 0.0)
-    symbol = staticmethod(sym_cloche)
-    name = staticmethod(name_cloche)
-    icon_fill = 0.68
+    symbol = staticmethod(sym_sineta)
+    name = staticmethod(name_fredoka)
+    icon_fill = 0.72
     arc_font = FREDOKA
     headline = ((FREDOKA, 'O que vai ser hoje?', BLUEBERRY, 8.4), (FREDOKA_MED, 'Tudo do hotel no seu celular.', PLUM, 5.2))
     footer_size = 4.0
@@ -388,11 +389,11 @@ class Sino(Concept):
 
 
 class Hibrido(Concept):
-    key, title = 'hibrido', 'Híbrido: cloche + serifa'
-    aspect = 120 / 76
+    key, title = 'hibrido', 'Híbrido: sineta com carinha + serifa'
+    aspect = 120 / 90
     sub = ('GUIA DO HÓSPEDE', MED, 0.17, 0.3)
-    symbol = staticmethod(sym_cloche)
-    icon_fill = 0.68
+    symbol = staticmethod(sym_sineta)
+    icon_fill = 0.72
     headline = ((DMSERIF, 'Seu guia do hotel,', BLUEBERRY, 8.0), (DMSERIF, 'na palma da mão.', PLUM, 8.0))
     footer_size = 5.0
 
@@ -403,7 +404,7 @@ class Hibrido(Concept):
         return 92
 
 
-CONCEPTS = {c.key: c() for c in (Chave, Cloche, Sino, Hibrido)}
+CONCEPTS = {c.key: c() for c in (Chave, Sineta, Sino, Hibrido)}
 
 
 # ── Peças de impressão ────────────────────────────────────────────────────
@@ -563,7 +564,7 @@ def acrilico(cn, hotel_name=None, slug=None):
 # ── Saída ─────────────────────────────────────────────────────────────────
 def build(cn):
     out = f'conceitos/{cn.key}'
-    light = LIGHT_PAL if cn.key == 'chave' else dict(LIGHT_PAL, main=PLUM)  # cloche e sino em Almost Plum
+    light = LIGHT_PAL if cn.key == 'chave' else dict(LIGHT_PAL, main=PLUM)  # sineta e sino em Almost Plum
     pals = {'claro': light, 'escuro': DARK_PAL}
     if cn.key == 'chave':
         pals['mono-escuro'] = dict(LIGHT_PAL, text=BLUEBERRY, accent=BLUEBERRY, main=BLUEBERRY)

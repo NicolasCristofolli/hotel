@@ -4,9 +4,9 @@ Abra **`guia-de-marca.html`** no navegador para comparar os quatro conceitos lad
 
 | Conceito  | Ideia                                                                          |
 | --------- | ------------------------------------------------------------------------------ |
-| `cloche`  | Cloche (tampa de serviço) espiando com olhinhos + "hotelguia" em Fredoka + "o que vai ser hoje?" |
+| `sineta`  | Sineta de balcão com carinha (olhos) + "hotelguia" em Fredoka + "o que vai ser hoje?" |
 | `sino`    | "hotelguia" em DM Serif Display com o pingo do i virando sino de recepção     |
-| `hibrido` | Ícone da cloche + tipografia do sino (pingo do i normal)                      |
+| `hibrido` | Sineta com carinha + tipografia do sino (pingo do i normal)                   |
 | `chave`   | Alfinete de mapa com buraco de fechadura + "hotel guia" em Outfit             |
 
 Cada conceito, em `conceitos/<conceito>/`, tem:
