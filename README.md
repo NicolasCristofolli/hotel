@@ -50,6 +50,10 @@ O primeiro trecho do caminho escolhe o hotel; o resto da navegação usa hash. `
 (com campo para digitar o código do hotel) e um endereço de hotel inexistente mostra "Hotel não encontrado".
 Ids reservados (não podem ser hotel): veja `RESERVED` em `src/lib/tenant.ts` e `0005_multi_hotel.sql`.
 
+`hotelguia.com.br/apresentacao` é a **apresentação de vendas** (substitui os slides): setas, espaço, scroll ou passador de slides
+avançam; `F` abre em tela cheia; `#/5` abre direto na cena 5. O celular que aparece nela é o portal de verdade rodando em memória
+(não grava nada nem conta nos relatórios). Os textos ficam em `src/presentation/content.ts`.
+
 Dentro de `hotelguia.com.br/<id-do-hotel>`:
 
 | Rota                                                                 | Tela                                                                 |

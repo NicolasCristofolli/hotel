@@ -8,5 +8,6 @@
 
 alter table public.hotels drop constraint if exists hotels_id_not_reserved;
 alter table public.hotels add constraint hotels_id_not_reserved check (id not in (
-  'assets','admin','api','app','www','static','public','login','painel','hoteis','sobre','contato'
+  'assets','admin','api','app','www','static','public','login','painel','hoteis','sobre','contato',
+  'apresentacao'
 ));

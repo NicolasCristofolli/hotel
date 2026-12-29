@@ -7,21 +7,28 @@ import { IMAGES } from './config/defaultHotelConfig';
 import { GuestApp } from './GuestApp';
 import { AdminAccessProvider, useAdminAccess } from './state/AdminAccess';
 import { isRemote } from './lib/backend';
-import { hasHotel, isPlatformPanel } from './lib/tenant';
+import { hasHotel, isPlatformPanel, isPresentation } from './lib/tenant';
 import { HotelLoading, HotelNotFound, HotelOffline, PlatformHome, PlatformMessage } from './platform/PlatformHome';
 import { HotelProvider, useHotel } from './state/HotelContext';
 
 // Admin code (panels, editors, reports) is downloaded only when someone opens it — guests never load it.
 const AdminPanel = lazy(() => import('./admin/AdminPanel').then((m) => ({ default: m.AdminPanel })));
 const PlatformPanel = lazy(() => import('./platform/PlatformPanel').then((m) => ({ default: m.PlatformPanel })));
+const Presentation = lazy(() => import('./presentation/Presentation').then((m) => ({ default: m.Presentation })));
 
 export default function App() {
-  // hotelguia.com.br/ → platform; /painel → super admin; /<hotel> → that hotel's portal (#/admin for its panel).
+  // hotelguia.com.br/ → platform; /apresentacao → sales deck; /painel → super admin; /<hotel> → that hotel's portal (#/admin for its panel).
   if (isPlatformPanel)
     return (
       <AdminAccessProvider>
         <PlatformGate />
       </AdminAccessProvider>
+    );
+  if (isPresentation)
+    return (
+      <Suspense fallback={<HotelLoading />}>
+        <Presentation />
+      </Suspense>
     );
   if (!hasHotel) return <PlatformHome />;
   return (

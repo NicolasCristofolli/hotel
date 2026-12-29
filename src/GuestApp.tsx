@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { ContactSheet } from './components/ContactSheet';
 import { Drawer } from './components/Drawer';
 import { Header } from './components/Header';
@@ -15,12 +15,14 @@ import { MapView } from './views/MapView';
 import { ServicesView } from './views/ServicesView';
 
 /** The guest-facing portal. Self-contained so it can render full-screen, in the desktop shell, or as an admin preview. */
-export function GuestApp({ mode = 'hash' }: { mode?: 'hash' | 'memory' }) {
+export function GuestApp({ mode = 'hash', children }: { mode?: 'hash' | 'memory'; children?: ReactNode }) {
   return (
     <GuestProvider mode={mode}>
       <div className="guest">
         <ToastProvider>
           <GuestInner />
+          {/* extras that need the portal's own router (the presentation drives it from outside) */}
+          {children}
         </ToastProvider>
       </div>
     </GuestProvider>

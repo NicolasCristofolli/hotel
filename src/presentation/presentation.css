@@ -1,0 +1,1119 @@
+/* ═══════════════════════════════════════════════════════════
+   /apresentacao — sales presentation (replaces the slides)
+   Brand: #59529E · #F6EDDE · #1B1833 · MuseoModerno
+   Sizes use --u so a scene scales like a slide: 1u = 1% of a 16:9 stage (16px at 1600×900).
+   ═══════════════════════════════════════════════════════════ */
+
+@font-face {
+  font-family: 'MuseoModerno';
+  src: url('./assets/museomoderno.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+/* MuseoModerno's "q" reads like an "o" with a tail: that one letter comes from Outfit (brand/fontes), listed first in --display. */
+@font-face {
+  font-family: 'HG q';
+  src: url('./assets/outfit-latin-400-normal.woff2') format('woff2');
+  font-weight: 100 500;
+  font-display: swap;
+  unicode-range: U+0071;
+}
+@font-face {
+  font-family: 'HG q';
+  src: url('./assets/outfit-latin-600-normal.woff2') format('woff2');
+  font-weight: 600 900;
+  font-display: swap;
+  unicode-range: U+0071;
+}
+
+.pd {
+  --purple: #59529e;
+  --cream: #f6edde;
+  --ink: #1b1833;
+  --lilac: #a8a1dc;
+  --display: 'HG q', 'MuseoModerno', var(--font-sans);
+  --u: min(1vw, 1.7778vh);
+  --side: calc(var(--u) * 6);
+  --h0: calc(var(--u) * 6.6);
+  --h1: calc(var(--u) * 4.1);
+  --h2: calc(var(--u) * 2.6);
+  --h3: calc(var(--u) * 1.75);
+  --body: calc(var(--u) * 1.3);
+  --lead: calc(var(--u) * 1.65);
+
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  font-family: var(--font-sans);
+  font-size: var(--body);
+  line-height: 1.5;
+  transition:
+    background-color 0.7s var(--ease),
+    color 0.5s;
+}
+.pd ::selection {
+  background: var(--lilac);
+  color: var(--ink);
+}
+.pd button:focus-visible,
+.pd input:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+.pd-cream .pd-scene p,
+.pd-cream .pd-scene dd {
+  color: var(--ink);
+}
+
+.pd-h0,
+.pd-h1,
+.pd-h2,
+.pd-h3 {
+  font-family: var(--display);
+  text-wrap: balance;
+  letter-spacing: -0.015em;
+}
+.pd-h0 {
+  font-size: var(--h0);
+  font-weight: 400;
+  line-height: 1.16;
+}
+.pd-h1 {
+  font-size: var(--h1);
+  font-weight: 600;
+  line-height: 1.12;
+}
+.pd-h2 {
+  font-size: var(--h2);
+  font-weight: 600;
+  line-height: 1.15;
+}
+.pd-h3 {
+  font-size: var(--h3);
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: 0;
+}
+.pd-lead {
+  font-size: var(--lead);
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+/* The highlighted words of the printed display. */
+.pd-pill {
+  display: inline-block;
+  padding: 0 0.24em 0.06em;
+  border-radius: 0.16em;
+  background: var(--purple);
+  color: var(--cream);
+  font-weight: 800;
+  white-space: nowrap;
+}
+.pd-purple .pd-pill {
+  background: var(--cream);
+  color: var(--purple);
+}
+
+/* ── layers ──────────────────────────────────────────────── */
+.pd-gl,
+.pd-scene {
+  position: absolute;
+  inset: 0;
+}
+/* Own stacking context: nothing in a scene can end up above the travelling phone. */
+.pd-scene {
+  isolation: isolate;
+}
+.pd-gl {
+  pointer-events: none;
+}
+.pd-gl canvas {
+  display: block;
+}
+.pd-bell-flat {
+  position: absolute;
+  color: var(--purple);
+  transform: translate(-50%, -50%);
+}
+.pd-purple .pd-bell-flat {
+  color: var(--cream);
+}
+.pd-scene > div {
+  position: absolute;
+  inset: 0;
+}
+.pd-actor {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 5;
+  pointer-events: none;
+}
+.pd-actor.is-live {
+  pointer-events: auto;
+}
+.pd-phone {
+  position: relative;
+  padding: 10px;
+  border-radius: 54px;
+  background: #0f0d1e;
+  box-shadow:
+    inset 0 0 0 1.5px rgb(255 255 255 / 0.22),
+    0 50px 90px -30px rgb(15 12 40 / 0.6),
+    0 14px 30px -12px rgb(15 12 40 / 0.35);
+  /* Theme-derived colours are computed again here, from this phone's own palette. */
+  --primary-soft: color-mix(in srgb, var(--color-primary) 7%, var(--color-bg));
+  --primary-tint: color-mix(in srgb, var(--color-primary) 14%, transparent);
+  --accent-soft: color-mix(in srgb, var(--color-accent) 16%, transparent);
+  --accent-deep: color-mix(in srgb, var(--color-accent) 75%, var(--color-text-main));
+  --line: color-mix(in srgb, var(--color-text-main) 9%, transparent);
+  --line-strong: color-mix(in srgb, var(--color-text-main) 16%, transparent);
+  --glass: color-mix(in srgb, var(--color-bg) 72%, transparent);
+  color: var(--color-text-main);
+  font-size: 16px;
+  line-height: normal;
+}
+.pd-phone-screen {
+  position: relative;
+  height: 100%;
+  border-radius: 45px;
+  overflow: hidden;
+  background: var(--color-bg);
+}
+.pd-wa {
+  position: absolute;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 16px;
+  padding: 28px;
+  background: #ece5dd;
+  color: #1b1833;
+  text-align: left;
+}
+.pd-wa strong {
+  font-size: 17px;
+}
+.pd-wa span {
+  align-self: flex-start;
+  max-width: 92%;
+  padding: 14px 16px;
+  border-radius: 4px 18px 18px 18px;
+  background: #fff;
+  font-size: 17px;
+  line-height: 1.45;
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.1);
+}
+.pd-wa small {
+  font-size: 13.5px;
+  opacity: 0.7;
+}
+
+/* ── chrome ──────────────────────────────────────────────── */
+.pd-top {
+  position: absolute;
+  left: var(--side);
+  top: calc(var(--u) * 2.6);
+  z-index: 10;
+}
+.pd-top button {
+  display: block;
+  color: inherit;
+}
+.pd-top svg {
+  display: block;
+  width: calc(var(--u) * 14);
+}
+.pd-dots {
+  position: absolute;
+  right: calc(var(--u) * 1.6);
+  top: 50%;
+  z-index: 10;
+  display: grid;
+  transform: translateY(-50%);
+}
+/* Purple panel on the right side of a cream scene. */
+.pd-split .pd-dots,
+.pd-split .pd-ctrl {
+  color: var(--cream);
+}
+.pd-dots button {
+  position: relative;
+  width: 24px;
+  height: 24px;
+}
+.pd-dots button::before {
+  content: '';
+  position: absolute;
+  inset: 9px;
+  border-radius: 3px;
+  background: currentColor;
+  opacity: 0.4;
+  transition: 0.3s var(--ease);
+}
+.pd-dots button.on::before {
+  inset: 3px 9px;
+  opacity: 1;
+}
+.pd-dots span {
+  position: absolute;
+  right: 28px;
+  top: 50%;
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: var(--ink);
+  color: var(--cream);
+  font-size: 13px;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translate(6px, -50%);
+  transition: 0.2s;
+  pointer-events: none;
+}
+.pd-dots button:hover span,
+.pd-dots button:focus-visible span {
+  opacity: 1;
+  transform: translate(0, -50%);
+}
+.pd-ctrl {
+  position: absolute;
+  right: calc(var(--u) * 1.6);
+  bottom: calc(var(--u) * 1.4);
+  z-index: 10;
+  display: flex;
+  gap: 4px;
+  opacity: 0.55;
+  transition: opacity 0.2s;
+}
+.pd-ctrl:hover,
+.pd-ctrl:focus-within {
+  opacity: 1;
+}
+.pd-ctrl button {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+}
+.pd-ctrl button:hover {
+  background: color-mix(in srgb, currentColor 14%, transparent);
+}
+.pd-ctrl button:disabled {
+  opacity: 0.3;
+}
+
+/* ── 1. cover ────────────────────────────────────────────── */
+.pd-cover {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  gap: calc(var(--u) * 2.4);
+  padding-left: var(--side);
+  pointer-events: none;
+}
+.pd-cover .pd-h0 {
+  max-width: 8.4em;
+}
+.pd-cover .pd-pill {
+  margin-top: 0.08em;
+}
+.pd-cover .pd-lead {
+  max-width: 25em;
+}
+.pd-btn {
+  pointer-events: auto;
+  padding: 0.7em 1.5em 0.75em;
+  border-radius: 0.5em;
+  background: var(--ink);
+  color: var(--cream);
+  font-family: var(--display);
+  font-size: calc(var(--u) * 1.5);
+  font-weight: 600;
+  transition: background-color 0.2s;
+}
+.pd-btn:hover {
+  background: var(--purple);
+}
+
+/* ── 2. team ─────────────────────────────────────────────── */
+.pd-team {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr 1fr;
+  gap: calc(var(--u) * 4);
+  padding: 0 calc(var(--u) * 8) 0 var(--side);
+}
+.pd-team-head {
+  align-self: center;
+}
+.pd-team-head .pd-h1 {
+  font-size: calc(var(--u) * 5.4);
+  margin-bottom: 0.3em;
+}
+.pd-person {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--u) * 2.2);
+}
+.pd-person .pd-h3 {
+  margin-bottom: 0.4em;
+}
+.pd-person p {
+  max-width: 25em;
+  margin-bottom: 0.4em;
+}
+.pd-tag {
+  position: relative;
+  width: calc(var(--u) * 19);
+  padding-top: calc(var(--u) * 14.5);
+  transform-origin: 50% 0;
+}
+.pd-tag-cord {
+  position: absolute;
+  left: calc(50% - 1px);
+  top: calc(var(--u) * -10);
+  height: calc(var(--u) * 20.1);
+  width: 2px;
+  background: var(--lilac);
+}
+.pd-tag-ring {
+  position: absolute;
+  left: 50%;
+  top: calc(var(--u) * 9.9);
+  width: calc(var(--u) * 5.6);
+  height: calc(var(--u) * 5.6);
+  margin-left: calc(var(--u) * -2.8);
+  border: calc(var(--u) * 0.32) solid var(--lilac);
+  border-radius: 50%;
+}
+.pd-tag-face {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--u) * 0.6);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--cream);
+  color: var(--purple);
+  box-shadow:
+    0 0 0 calc(var(--u) * 0.4) var(--ink),
+    0 calc(var(--u) * 2.4) calc(var(--u) * 4) calc(var(--u) * -1) rgb(27 24 51 / 0.55);
+}
+.pd-tag-face::before {
+  content: '';
+  position: absolute;
+  top: 5%;
+  width: 8%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--purple);
+}
+.pd-tag-face strong {
+  font-family: var(--display);
+  font-size: calc(var(--u) * 6.2);
+  font-weight: 700;
+  line-height: 1;
+}
+.pd-tag-face svg {
+  width: 24%;
+}
+
+/* ── 3. problem ──────────────────────────────────────────── */
+.pd-pain-text,
+.pd-pain-answer {
+  position: absolute;
+}
+.pd-pain-text {
+  inset: 0;
+  display: grid;
+  place-content: center;
+  padding: 0 calc(var(--u) * 27) calc(var(--u) * 5);
+  text-align: center;
+}
+.pd-pain-answer {
+  left: var(--side);
+  top: 50%;
+  width: calc(var(--u) * 46);
+  transform: translateY(-50%);
+}
+.pd-pain-answer .pd-h1 {
+  font-size: calc(var(--u) * 5);
+}
+.pd-bubble {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  padding: 0.7em 1.1em 0.75em;
+  border-radius: 1.2em 1.2em 1.2em 0.25em;
+  background: var(--cream);
+  color: var(--ink);
+  font-size: calc(var(--u) * 1.4);
+  font-weight: 500;
+}
+.pd-bubble:nth-child(even) {
+  border-radius: 1.2em 1.2em 0.25em;
+  background: var(--purple);
+  color: var(--cream);
+}
+
+/* ── 4. pains ────────────────────────────────────────────── */
+.pd-panel {
+  position: absolute;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  width: 42%;
+  background: var(--purple);
+  transform-origin: 50% 100%;
+}
+.pd-pains-text {
+  position: absolute;
+  inset: 0 46% 0 var(--side);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.pd-pains-text > div:first-child {
+  min-height: calc(var(--u) * 27);
+}
+.pd-why {
+  display: grid;
+  gap: calc(var(--u) * 1.5);
+  margin: calc(var(--u) * 2.4) 0 0;
+}
+.pd-why dt {
+  margin-bottom: 0.2em;
+  font-family: var(--display);
+  font-size: var(--body);
+  font-weight: 600;
+}
+.pd-why dd {
+  margin: 0;
+  max-width: 32em;
+  font-size: calc(var(--u) * 1.45);
+}
+.pd-why .is-how {
+  padding: calc(var(--u) * 1.2) calc(var(--u) * 1.5) calc(var(--u) * 1.3);
+  border-radius: calc(var(--u) * 0.9);
+  background: color-mix(in srgb, var(--purple) 13%, var(--cream));
+}
+.pd-tabs {
+  display: flex;
+  gap: calc(var(--u) * 1.8);
+  margin-top: calc(var(--u) * 2.4);
+}
+.pd-tabs button {
+  text-align: left;
+  padding: 0.5em 0;
+  border-bottom: 3px solid transparent;
+  color: var(--ink);
+  font-size: calc(var(--u) * 1.15);
+  font-weight: 600;
+  opacity: 0.65;
+  transition: 0.25s;
+}
+.pd-tabs button:hover {
+  opacity: 1;
+}
+.pd-tabs button.on {
+  border-color: var(--purple);
+  color: var(--purple);
+  opacity: 1;
+}
+.pd-report {
+  position: absolute;
+  right: calc(var(--u) * 4.4);
+  top: 50%;
+  width: calc(var(--u) * 37);
+  margin: calc(var(--u) * -11) 0 0;
+}
+.pd-report img,
+.pd-shot {
+  border-radius: calc(var(--u) * 0.9);
+  box-shadow: 0 calc(var(--u) * 2.6) calc(var(--u) * 5) calc(var(--u) * -1.4) rgb(15 12 40 / 0.65);
+}
+.pd-report img {
+  display: block;
+  width: 100%;
+}
+
+/* ── 5. arrival ──────────────────────────────────────────── */
+.pd-photo {
+  position: absolute;
+  right: calc(var(--u) * 5);
+  top: 12%;
+  width: 52%;
+  height: 76%;
+  object-fit: cover;
+  object-position: 22% 50%;
+}
+.pd-photo-2 {
+  position: absolute;
+  right: calc(var(--u) * 11);
+  bottom: calc(var(--u) * 2.6);
+  width: calc(var(--u) * 13);
+  border-radius: calc(var(--u) * 0.9);
+  box-shadow: 0 calc(var(--u) * 2) calc(var(--u) * 4) calc(var(--u) * -1) rgb(27 24 51 / 0.5);
+}
+.pd-arrival-text {
+  position: absolute;
+  inset: 0 60% 0 var(--side);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.pd-list {
+  display: grid;
+  gap: calc(var(--u) * 1.6);
+  margin-top: calc(var(--u) * 2.6);
+}
+
+/* ── 6. guest ────────────────────────────────────────────── */
+.pd-guest-text {
+  position: absolute;
+  left: var(--side);
+  top: 50%;
+  width: calc(var(--u) * 27);
+  transform: translateY(-50%);
+}
+.pd-guest-text .pd-lead {
+  margin-top: 0.6em;
+}
+.pd-qr {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * 1.6);
+  margin-top: calc(var(--u) * 3.4);
+}
+.pd-qr svg {
+  flex: none;
+  width: calc(var(--u) * 10);
+  height: auto;
+  padding: calc(var(--u) * 0.8);
+  border-radius: calc(var(--u) * 0.9);
+  background: var(--cream);
+}
+.pd-menu {
+  position: absolute;
+  left: calc(50% + var(--u) * 19);
+  top: 50%;
+  width: calc(var(--u) * 24);
+  transform: translateY(-50%);
+}
+.pd-menu button,
+.pd-admin-tabs button {
+  display: block;
+  width: 100%;
+  padding: calc(var(--u) * 0.9) calc(var(--u) * 1.3) calc(var(--u) * 1);
+  border-radius: calc(var(--u) * 0.8);
+  text-align: left;
+  transition:
+    background-color 0.25s,
+    color 0.25s;
+}
+.pd-menu strong,
+.pd-admin-tabs strong {
+  display: block;
+  font-family: var(--display);
+  font-size: calc(var(--u) * 1.6);
+  font-weight: 600;
+  line-height: 1.3;
+}
+.pd-menu span,
+.pd-admin-tabs span {
+  font-size: calc(var(--u) * 1.15);
+}
+.pd-menu button:hover,
+.pd-admin-tabs button:hover {
+  background: rgb(246 237 222 / 0.12);
+}
+.pd-menu button.on,
+.pd-admin-tabs button.on {
+  background: var(--cream);
+  color: var(--purple);
+}
+
+/* ── 7. live edit ────────────────────────────────────────── */
+.pd-edit {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: calc(var(--u) * 2);
+  padding: calc(var(--u) * 5) 40% 0 var(--side);
+}
+.pd-edit .pd-h1 {
+  max-width: 12em;
+}
+.pd-window {
+  border-radius: calc(var(--u) * 1.1);
+  background: #fff;
+  color: var(--ink);
+  box-shadow: 0 calc(var(--u) * 2.4) calc(var(--u) * 5) calc(var(--u) * -2) rgb(27 24 51 / 0.45);
+}
+.pd-form {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: calc(var(--u) * 1.3);
+  padding: calc(var(--u) * 1.8) calc(var(--u) * 2.2);
+}
+.pd-form .wide {
+  grid-column: 1 / -1;
+}
+.pd-form label,
+.pd-form legend {
+  font-size: calc(var(--u) * 1.1);
+  font-weight: 600;
+}
+.pd-form input {
+  display: block;
+  width: 100%;
+  margin-top: 0.4em;
+  padding: 0.65em 0.8em;
+  border: 1.5px solid #d9d3e6;
+  border-radius: 0.5em;
+  background: #fff;
+  font-size: calc(var(--u) * 1.35);
+  font-weight: 400;
+}
+.pd-form fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--u) * 0.6);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.pd-form legend {
+  margin-bottom: 0.5em;
+  padding: 0;
+}
+.pd-form fieldset button {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  padding: 0.45em 0.7em 0.45em 0.45em;
+  border: 1.5px solid #d9d3e6;
+  border-radius: 0.6em;
+  font-size: calc(var(--u) * 1.1);
+}
+.pd-form fieldset button.on {
+  border-color: var(--purple);
+  box-shadow: inset 0 0 0 1px var(--purple);
+}
+.pd-form fieldset i {
+  width: 1.8em;
+  height: 1.8em;
+  border-radius: 0.35em;
+}
+.pd-window footer {
+  display: flex;
+  justify-content: space-between;
+  padding: calc(var(--u) * 1) calc(var(--u) * 2.2);
+  border-top: 1px solid #ebe7f2;
+  font-size: calc(var(--u) * 1.05);
+}
+.pd-window footer button {
+  color: var(--purple);
+  font-weight: 700;
+}
+.pd-window footer button:disabled {
+  opacity: 0.4;
+}
+
+/* ── 8. real panel ───────────────────────────────────────── */
+.pd-admin {
+  display: grid;
+  grid-template-columns: calc(var(--u) * 27) 1fr;
+  align-items: center;
+  gap: calc(var(--u) * 3.5);
+  padding: 0 calc(var(--u) * 6) 0 calc(var(--side) - var(--u) * 1.3);
+  perspective: 1600px;
+}
+.pd-admin .pd-h1 {
+  padding-left: calc(var(--u) * 1.3);
+  margin-bottom: 0.7em;
+}
+.pd-shot {
+  position: relative;
+  aspect-ratio: 1180 / 700;
+  overflow: hidden;
+}
+.pd-shot img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* ── 9. white-label ──────────────────────────────────────── */
+.pd-white {
+  text-align: center;
+}
+.pd-white > div:first-child {
+  position: relative;
+  z-index: 9;
+  padding-top: calc(var(--u) * 6.4);
+}
+.pd-white .pd-lead {
+  margin-top: 0.4em;
+}
+.pd-clone {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  text-align: left;
+  pointer-events: none;
+}
+
+/* ── 10. trust ───────────────────────────────────────────── */
+.pd-trust {
+  display: grid;
+  align-content: center;
+  gap: calc(var(--u) * 4.5);
+  padding: 0 calc(var(--u) * 14) 0 var(--side);
+}
+.pd-trust .pd-h1 {
+  max-width: 13em;
+  font-size: calc(var(--u) * 5);
+}
+.pd-trust dl {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: calc(var(--u) * 2.6) calc(var(--u) * 5);
+  margin: 0;
+}
+.pd-trust dt {
+  margin-bottom: 0.25em;
+  font-size: calc(var(--u) * 2);
+}
+.pd-trust dd {
+  margin: 0;
+  max-width: 26em;
+  font-size: calc(var(--u) * 1.4);
+}
+
+/* ── 11. rollout ─────────────────────────────────────────── */
+.pd-roll {
+  display: grid;
+  align-content: center;
+  gap: calc(var(--u) * 5);
+  padding: 0 calc(var(--u) * 8) 0 var(--side);
+}
+.pd-roll .pd-h1 {
+  font-size: calc(var(--u) * 5);
+}
+.pd-roll ol {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: calc(var(--u) * 4);
+}
+.pd-roll-line {
+  position: absolute;
+  left: 0;
+  right: calc(var(--u) * 6);
+  top: calc(var(--u) * 2.3);
+  height: 3px;
+  background: var(--purple);
+  transform-origin: 0 0;
+}
+.pd-roll b {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: calc(var(--u) * 4.8);
+  height: calc(var(--u) * 4.8);
+  margin-bottom: calc(var(--u) * 1.8);
+  border-radius: calc(var(--u) * 0.9);
+  background: var(--purple);
+  color: var(--cream);
+  font-family: var(--display);
+  font-size: calc(var(--u) * 2.4);
+}
+.pd-roll p {
+  max-width: 21em;
+  margin-top: 0.5em;
+  font-size: calc(var(--u) * 1.45);
+}
+
+/* ── 12. end ─────────────────────────────────────────────── */
+.pd-end {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 0 calc(var(--u) * 6) 0 50%;
+  pointer-events: none;
+}
+.pd-end .pd-h0 {
+  max-width: 7.6em;
+}
+.pd-end .pd-qr p {
+  font-size: calc(var(--u) * 1.45);
+}
+.pd-end .pd-qr strong {
+  font-family: var(--display);
+  font-size: calc(var(--u) * 2.4);
+}
+
+/* ── portrait (someone opens the link on the phone) ──────── */
+@media (max-aspect-ratio: 1/1) {
+  .pd {
+    --u: min(2.35vw, 1.2vh);
+    --side: calc(var(--u) * 2.6);
+    --h0: calc(var(--u) * 5.2);
+    --h1: calc(var(--u) * 3.3);
+    --h3: calc(var(--u) * 2.05);
+    --body: calc(var(--u) * 1.65);
+    --lead: calc(var(--u) * 1.85);
+  }
+  .pd-dots {
+    display: none;
+  }
+  .pd-full {
+    display: none !important;
+  }
+  .pd-ctrl {
+    top: calc(var(--u) * 1.2);
+    bottom: auto;
+    opacity: 1;
+  }
+  .pd-top svg {
+    width: calc(var(--u) * 15);
+  }
+
+  .pd-cover {
+    justify-content: flex-end;
+    padding: 0 var(--side) 9vh;
+  }
+  .pd-cover .pd-h0 {
+    font-size: calc(var(--u) * 5.6);
+  }
+  .pd-btn {
+    font-size: calc(var(--u) * 2);
+  }
+
+  .pd-team {
+    grid-template-columns: 1fr;
+    align-content: center;
+    gap: calc(var(--u) * 3.4);
+    padding: calc(var(--u) * 5) var(--side) 0;
+  }
+  .pd-person {
+    flex-direction: row;
+    align-items: center;
+  }
+  .pd-tag {
+    flex: none;
+    width: calc(var(--u) * 12);
+    padding-top: 0;
+  }
+  .pd-tag-face::before,
+  .pd-tag-cord,
+  .pd-tag-ring {
+    display: none;
+  }
+
+  .pd-tag-face strong {
+    font-size: calc(var(--u) * 4.6);
+  }
+
+  .pd-bubble {
+    left: var(--px);
+    top: var(--py);
+    font-size: calc(var(--u) * 1.65);
+  }
+  .pd-pain-text {
+    padding: 0 var(--side) calc(var(--u) * 8);
+  }
+  .pd-pain-answer {
+    top: 11vh;
+    right: var(--side);
+    width: auto;
+    transform: none;
+  }
+  .pd-pain-answer .pd-h1 {
+    font-size: calc(var(--u) * 3.7);
+  }
+
+  .pd-panel {
+    left: 0;
+    top: 62%;
+    width: auto;
+  }
+  .pd-pains-text {
+    inset: 9vh var(--side) auto;
+  }
+  .pd-pains-text > div:first-child {
+    min-height: 45vh;
+  }
+  .pd-why {
+    gap: calc(var(--u) * 1.2);
+    margin-top: calc(var(--u) * 1.6);
+  }
+  .pd-why dd {
+    font-size: var(--body);
+  }
+  .pd-split .pd-ctrl {
+    color: var(--purple);
+  }
+  .pd-tabs {
+    display: none;
+  }
+  .pd-report {
+    left: var(--side);
+    right: var(--side);
+    top: 68%;
+    width: auto;
+    margin: 0;
+  }
+
+  .pd-photo {
+    left: 0;
+    right: 0;
+    top: 9%;
+    width: 100%;
+    height: 34%;
+    object-position: 50% 50%;
+  }
+  .pd-photo-2 {
+    right: calc(var(--u) * 2);
+    top: 33%;
+    bottom: auto;
+    width: calc(var(--u) * 10);
+  }
+  .pd-arrival-text {
+    inset: 47% var(--side) auto;
+  }
+  .pd-arrival-text .pd-h1 {
+    max-width: 8em;
+  }
+
+  .pd-guest-text {
+    top: 9vh;
+    right: var(--side);
+    width: auto;
+    transform: none;
+  }
+  .pd-guest-text .pd-lead {
+    margin-top: 0.2em;
+  }
+  .pd-guest-text .pd-qr {
+    display: none;
+  }
+  .pd-menu {
+    inset: 20vh 0 auto;
+    display: flex;
+    width: auto;
+    gap: calc(var(--u) * 0.8);
+    padding: 0 var(--side);
+    overflow-x: auto;
+    scrollbar-width: none;
+    transform: none;
+  }
+  .pd-menu button {
+    padding: 0.5em 0.9em 0.6em;
+    white-space: nowrap;
+    background: rgb(246 237 222 / 0.12);
+  }
+  .pd-menu span {
+    display: none;
+  }
+
+  .pd-edit {
+    justify-content: flex-start;
+    gap: calc(var(--u) * 1.6);
+    padding: 9vh var(--side) 0;
+  }
+  .pd-edit .pd-h1 {
+    font-size: calc(var(--u) * 2.7);
+  }
+  .pd-form {
+    gap: calc(var(--u) * 1.1);
+    padding: calc(var(--u) * 1.6);
+  }
+  .pd-form label,
+  .pd-form legend,
+  .pd-form fieldset button,
+  .pd-window footer {
+    font-size: calc(var(--u) * 1.45);
+  }
+  .pd-form input {
+    font-size: 16px; /* smaller would make iOS zoom in */
+    padding: 0.4em 0.6em;
+  }
+
+  .pd-admin {
+    grid-template-columns: 1fr;
+    align-content: center;
+    gap: calc(var(--u) * 2.4);
+    padding: 0 var(--side);
+  }
+  .pd-admin .pd-h1 {
+    padding-left: 0;
+  }
+  .pd-menu strong,
+  .pd-admin-tabs strong {
+    font-size: calc(var(--u) * 1.8);
+  }
+  .pd-admin-tabs span {
+    font-size: calc(var(--u) * 1.5);
+  }
+
+  .pd-white > div:first-child {
+    padding: 11vh var(--side) 0;
+  }
+  .pd-trust,
+  .pd-roll {
+    padding: 0 var(--side);
+    gap: calc(var(--u) * 3.4);
+  }
+  .pd-trust .pd-h1,
+  .pd-roll .pd-h1 {
+    font-size: calc(var(--u) * 4);
+  }
+  .pd-trust dl {
+    grid-template-columns: 1fr;
+    gap: calc(var(--u) * 2);
+  }
+  .pd-trust dd,
+  .pd-roll p {
+    font-size: var(--body);
+  }
+  .pd-roll ol {
+    grid-template-columns: 1fr;
+    gap: calc(var(--u) * 3);
+  }
+  .pd-roll li > div {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    column-gap: calc(var(--u) * 1.8);
+  }
+  .pd-roll b {
+    grid-row: span 2;
+    margin: 0;
+  }
+  .pd-roll-line {
+    left: calc(var(--u) * 2.3);
+    right: auto;
+    top: 0;
+    bottom: calc(var(--u) * 4);
+    width: 3px;
+    height: auto;
+  }
+
+  .pd-end {
+    justify-content: flex-end;
+    padding: 0 var(--side) 10vh;
+  }
+  .pd-qr svg {
+    width: calc(var(--u) * 13);
+  }
+  .pd-end .pd-qr p {
+    font-size: var(--body);
+  }
+}
