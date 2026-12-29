@@ -335,6 +335,24 @@ export function HotelProvider({ children }: { children: ReactNode }) {
   return <HotelContext.Provider value={value}>{children}</HotelContext.Provider>;
 }
 
+/** In-memory hotel for the sales presentation: nothing is read from or written to the database or this browser. */
+export function DemoHotelProvider({ config, children }: { config: HotelConfig; children: ReactNode }) {
+  const value = useMemo<Ctx>(
+    () => ({
+      config,
+      setConfig: () => {},
+      patch: () => {},
+      reset: () => {},
+      restoreVersion: async () => {},
+      sync: { status: 'local' },
+      retry: () => {},
+      presence: 'ready',
+    }),
+    [config],
+  );
+  return <HotelContext.Provider value={value}>{children}</HotelContext.Provider>;
+}
+
 export function useHotel() {
   const ctx = useContext(HotelContext);
   if (!ctx) throw new Error('useHotel must be used inside <HotelProvider>');

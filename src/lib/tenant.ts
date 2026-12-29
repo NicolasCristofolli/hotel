@@ -26,10 +26,14 @@ export const RESERVED = new Set([
   'hoteis',
   'sobre',
   'contato',
+  'apresentacao',
 ]);
 
 /** hotelguia.com.br/painel — the platform's super-admin area (no hotel). */
 export const isPlatformPanel = /^\/painel\/?$/i.test(window.location.pathname);
+
+/** hotelguia.com.br/apresentacao — the sales presentation (no hotel, no database). */
+export const isPresentation = /^\/apresentacao\/?$/i.test(window.location.pathname);
 
 function resolve(): string | null {
   const [first = ''] = window.location.pathname.split('/').filter(Boolean);

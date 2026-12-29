@@ -2,20 +2,20 @@
 
 Abra **`guia-de-marca.html`** no navegador para comparar os quatro conceitos lado a lado.
 
-| Conceito  | Ideia                                                                          |
-| --------- | ------------------------------------------------------------------------------ |
+| Conceito  | Ideia                                                                                            |
+| --------- | ------------------------------------------------------------------------------------------------ |
 | `cloche`  | Cloche (tampa de serviço) espiando com olhinhos + "hotelguia" em Fredoka + "o que vai ser hoje?" |
-| `sino`    | "hotelguia" em DM Serif Display com o pingo do i virando sino de recepção     |
-| `hibrido` | Ícone da cloche + tipografia do sino (pingo do i normal)                      |
-| `chave`   | Alfinete de mapa com buraco de fechadura + "hotel guia" em Outfit             |
+| `sino`    | "hotelguia" em DM Serif Display com o pingo do i virando sino de recepção                        |
+| `hibrido` | Ícone da cloche + tipografia do sino (pingo do i normal)                                         |
+| `chave`   | Alfinete de mapa com buraco de fechadura + "hotel guia" em Outfit                                |
 
 Cada conceito, em `conceitos/<conceito>/`, tem:
 
-| Pasta        | Conteúdo                                                                              |
-| ------------ | ------------------------------------------------------------------------------------- |
-| `logo/`      | Logo principal, vertical (exceto sino) e símbolo — claro e escuro (SVG + PNG)         |
-| `icone/`     | Ícone de app (1024/512/192/180 px), versão quadrada para lojas e favicon              |
-| `impressao/` | Botton 58 mm e acrílico 10×15 cm: SVG, **PDF vetorial para a gráfica** e PNG 300 dpi  |
+| Pasta        | Conteúdo                                                                             |
+| ------------ | ------------------------------------------------------------------------------------ |
+| `logo/`      | Logo principal, vertical (exceto sino) e símbolo — claro e escuro (SVG + PNG)        |
+| `icone/`     | Ícone de app (1024/512/192/180 px), versão quadrada para lojas e favicon             |
+| `impressao/` | Botton 58 mm e acrílico 10×15 cm: SVG, **PDF vetorial para a gráfica** e PNG 300 dpi |
 
 `fontes/` traz Outfit, Fredoka, DM Serif Display e Cormorant Garamond (licença OFL, uso comercial livre).
 

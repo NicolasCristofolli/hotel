@@ -16,7 +16,10 @@ function walk(dir) {
 }
 
 const size = (svg) => {
-  const [, , w, h] = svg.match(/viewBox="([^"]+)"/)[1].split(/\s+/).map(Number);
+  const [, , w, h] = svg
+    .match(/viewBox="([^"]+)"/)[1]
+    .split(/\s+/)
+    .map(Number);
   return { w, h };
 };
 
@@ -39,7 +42,10 @@ for (const file of all.filter((f) => f.includes('/logo/'))) {
 // Ícones: tamanhos usuais de app/web.
 const iconSizes = { 'icone-app': [1024, 512, 192, 180], 'icone-app-quadrado': [1024], favicon: [32, 48] };
 for (const file of all.filter((f) => f.includes('/icone/'))) {
-  const name = file.split('/').pop().replace(/\.svg$/, '');
+  const name = file
+    .split('/')
+    .pop()
+    .replace(/\.svg$/, '');
   const svg = readFileSync(file, 'utf8');
   for (const s of iconSizes[name] ?? [512]) {
     await page.setViewportSize({ width: s, height: s });
