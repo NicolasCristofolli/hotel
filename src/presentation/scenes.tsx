@@ -3,7 +3,6 @@ import { QRCodeSVG } from 'qrcode.react';
 import { useMemo, type ReactNode } from 'react';
 import { defaultHotelConfig, PALETTE_PRESETS } from '../config/defaultHotelConfig';
 import { hotelUrl } from '../lib/tenant';
-import type { HotelConfig } from '../types';
 import adminEvents from './assets/admin-events.webp';
 import adminIdentity from './assets/admin-identity.webp';
 import adminMap from './assets/admin-map.webp';
@@ -19,12 +18,12 @@ export type SceneProps = {
   /** Goes to a step of the current scene. */
   go: (step: number) => void;
   next: () => void;
-  config: HotelConfig;
-  setConfig: (c: HotelConfig) => void;
   guestPath: string;
   openGuest: (path: string) => void;
   /** Height in px that phone sizes are a fraction of. */
   unit: number;
+  /** Real height of the viewport in px (on phones, CSS vh ignores the browser bars). */
+  height: number;
   portrait: boolean;
 };
 
@@ -92,9 +91,11 @@ export function Team() {
           </motion.div>
           <In d={5 + i * 2}>
             <h3 className="pd-h3">{p.name}</h3>
-            {p.lines.map((l) => (
-              <p key={l}>{l}</p>
-            ))}
+            <ul>
+              {p.lines.map((l) => (
+                <li key={l}>{l}</li>
+              ))}
+            </ul>
           </In>
         </div>
       ))}
@@ -273,73 +274,6 @@ export function Guest({ guestPath, openGuest }: SceneProps) {
   );
 }
 
-export function LiveEdit({ config, setConfig }: SceneProps) {
-  const id = config.identity;
-  const notice = config.notices[0];
-  const identity = (patch: Partial<typeof id>) => setConfig({ ...config, identity: { ...id, ...patch } });
-  const rename = (name: string) => {
-    const words = name.replace(/^(hotel|pousada|resort)\s+/i, '').trim();
-    const initials = words.split(/\s+/).filter((w) => w.length > 2 || /^[A-Z]/.test(w));
-    identity({
-      name,
-      shortName: words || name,
-      monogram: initials
-        .map((w) => w[0])
-        .join('')
-        .slice(0, 2)
-        .toUpperCase(),
-    });
-  };
-  return (
-    <div className="pd-edit">
-      <In>
-        <h2 className="pd-h1">Mudou aqui, mudou no celular do hóspede</h2>
-      </In>
-      <In d={2} className="pd-window">
-        <div className="pd-form" data-own-scroll>
-          <label>
-            Nome do hotel
-            <input value={id.name} maxLength={32} onChange={(e) => rename(e.target.value)} />
-          </label>
-          <label>
-            Título da capa
-            <input value={id.heroTitle} maxLength={36} onChange={(e) => identity({ heroTitle: e.target.value })} />
-          </label>
-          <label className="wide">
-            Aviso ao vivo
-            <input
-              value={notice.message}
-              maxLength={110}
-              onChange={(e) => setConfig({ ...config, notices: [{ ...notice, message: e.target.value }, ...config.notices.slice(1)] })}
-            />
-          </label>
-          <fieldset className="wide">
-            <legend>Paleta de cores</legend>
-            {PALETTE_PRESETS.map((p) => (
-              <button
-                key={p.id}
-                type="button"
-                className={config.theme.primary === p.colors.primary ? 'on' : ''}
-                aria-pressed={config.theme.primary === p.colors.primary}
-                onClick={() => setConfig({ ...config, theme: p.colors })}
-              >
-                <i style={{ background: `linear-gradient(135deg, ${p.colors.primary} 50%, ${p.colors.accent} 50%)` }} />
-                {p.label}
-              </button>
-            ))}
-          </fieldset>
-        </div>
-        <footer>
-          <span>Demonstração: nada aqui é salvo.</span>
-          <button type="button" onClick={() => setConfig(defaultHotelConfig)} disabled={config === defaultHotelConfig}>
-            Desfazer
-          </button>
-        </footer>
-      </In>
-    </div>
-  );
-}
-
 const SHOTS = { identity: adminIdentity, events: adminEvents, map: adminMap, reports: adminReports };
 
 export function Panel({ step, go }: SceneProps) {
@@ -381,11 +315,13 @@ export function Panel({ step, go }: SceneProps) {
   );
 }
 
-/** Same portal, other brands. The middle phone is the travelling one, so it isn't repeated here. */
+/** Same portal, other brands: side by side in landscape, around the middle phone in portrait. The middle phone is the travelling one, so it isn't repeated here. */
 const OCEAN = { ...PALETTE_PRESETS[0].colors, primary: '#1F5563', accent: '#E0A96D', bg: '#F3F6F4' };
+const photo = (id: string) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=800&q=80`;
 const BRANDS = [
   {
-    x: -0.33,
+    x: -0.37,
+    portrait: { x: -0.27, y: -0.06, r: -4 },
     h: 0.6,
     r: -9,
     name: 'Pousada Mar Alto',
@@ -393,10 +329,14 @@ const BRANDS = [
     mono: 'MA',
     sub: 'Litoral',
     title: 'Bem-vindo à praia',
+    text: 'Pé na areia, piscina de frente para o mar e café da manhã sem pressa.',
+    image: photo('1540541338287-41700207dee6'),
+    notice: ['Pôr do sol na piscina', 'Hoje às 17h30, com música e drinks no deck.'],
     colors: OCEAN,
   },
   {
-    x: -0.175,
+    x: -0.2,
+    portrait: { x: -0.34, y: 0.27, r: -3 },
     h: 0.7,
     r: -4,
     name: 'Hotel Barro Vivo',
@@ -404,21 +344,29 @@ const BRANDS = [
     mono: 'BV',
     sub: 'Interior',
     title: 'Sua casa no campo',
+    text: 'Madeira, varanda e comida de fazenda, longe do barulho.',
+    image: photo('1566073771259-6a8506099945'),
+    notice: ['Almoço na varanda', 'Fogão a lenha hoje, das 12h às 15h.'],
     colors: PALETTE_PRESETS[1].colors,
   },
   {
-    x: 0.175,
+    x: 0.2,
+    portrait: { x: 0.27, y: -0.06, r: 4 },
     h: 0.7,
     r: 4,
-    name: 'Casa das Videiras',
-    short: 'Videiras',
+    name: 'Casa do Vale',
+    short: 'Casa do Vale',
     mono: 'CV',
-    sub: 'Vale',
-    title: 'Dias entre vinhedos',
+    sub: 'Montanha',
+    title: 'Dias de vista aberta',
+    text: 'Terraço, silêncio e montanha até onde a vista alcança.',
+    image: photo('1445019980597-93fa8acb246c'),
+    notice: ['Ioga no terraço', 'Amanhã às 8h, com vista para o vale.'],
     colors: PALETTE_PRESETS[3].colors,
   },
   {
-    x: 0.33,
+    x: 0.37,
+    portrait: { x: 0.34, y: 0.27, r: 3 },
     h: 0.6,
     r: 9,
     name: 'Hotel Central',
@@ -426,11 +374,14 @@ const BRANDS = [
     mono: 'HC',
     sub: 'Centro',
     title: 'Guia da sua estadia',
+    text: 'Tudo o que você precisa entre uma reunião e outra.',
+    image: photo('1564501049412-61c2a3083791'),
+    notice: ['Happy hour', 'Hoje das 18h às 20h, no bar da piscina.'],
     colors: PALETTE_PRESETS[2].colors,
   },
 ];
 
-export function WhiteLabel({ unit, portrait }: SceneProps) {
+export function WhiteLabel({ unit, height, portrait }: SceneProps) {
   const configs = useMemo(
     () =>
       BRANDS.map((b) => ({
@@ -443,7 +394,10 @@ export function WhiteLabel({ unit, portrait }: SceneProps) {
           monogram: b.mono,
           subtitle: b.sub,
           heroTitle: b.title,
+          heroSubtitle: b.text,
+          heroImage: b.image,
         },
+        notices: [{ ...defaultHotelConfig.notices[0], title: b.notice[0], message: b.notice[1] }, ...defaultHotelConfig.notices.slice(1)],
       })),
     [],
   );
@@ -460,11 +414,11 @@ export function WhiteLabel({ unit, portrait }: SceneProps) {
           style={{ width: PHONE_W, height: PHONE_H, marginLeft: -PHONE_W / 2, marginTop: -PHONE_H / 2, zIndex: Math.round(b.h * 10) }}
           initial={{ x: 0, y: '30vh', scale: 0.3, opacity: 0, rotate: 0 }}
           animate={{
-            x: `${b.x * (portrait ? 140 : 100)}vw`,
-            y: `${16 + (0.8 - b.h) * 30}vh`,
-            scale: (b.h * (portrait ? 0.7 : 1) * unit) / PHONE_H,
+            x: `${(portrait ? b.portrait.x : b.x) * 100}vw`,
+            y: (portrait ? b.portrait.y : 0.16 + (0.8 - b.h) * 0.3) * height,
+            scale: ((portrait ? 0.34 : b.h) * unit) / PHONE_H,
             opacity: 1,
-            rotate: b.r,
+            rotate: portrait ? b.portrait.r : b.r,
           }}
           transition={{ type: 'spring', stiffness: 60, damping: 14, delay: 0.35 + i * 0.1 }}
           aria-hidden

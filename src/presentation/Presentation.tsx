@@ -1,13 +1,12 @@
-import { AnimatePresence, motion, MotionConfig } from 'framer-motion';
-import { ChevronLeft, ChevronRight, Maximize } from 'lucide-react';
-import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
+import { AnimatePresence, motion, MotionConfig, type Variants } from 'framer-motion';
+import { ChevronDown, ChevronUp, Maximize } from 'lucide-react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { defaultHotelConfig } from '../config/defaultHotelConfig';
-import type { HotelConfig } from '../types';
 import type { StageState, Tone } from './BellStage';
 import { Bell, Logo } from './Brand';
 import { GUEST_SCREENS, PAINS, PANEL_VIEWS } from './content';
 import { DemoPhone, PHONE_H, PHONE_W } from './DemoPhone';
-import { Arrival, Cover, End, Guest, LiveEdit, Pain, Pains, Panel, Rollout, Team, Trust, WhiteLabel, type SceneProps } from './scenes';
+import { Arrival, Cover, End, Guest, Pain, Pains, Panel, Rollout, Team, Trust, WhiteLabel, type SceneProps } from './scenes';
 import './presentation.css';
 import { toggleFullscreen, useDeck } from './useDeck';
 
@@ -40,7 +39,7 @@ const SCENES: Scene[] = [
     C: Cover,
     bell: () => [
       { x: 0.235, y: 0.0, h: 0.56 },
-      { x: 0, y: 0.17, h: 0.3 },
+      { x: 0, y: 0.24, h: 0.21 },
     ],
   },
   { name: 'Sobre nós', tone: 'purple', steps: 1, C: Team },
@@ -60,7 +59,7 @@ const SCENES: Scene[] = [
       s === 0
         ? [
             { x: 0, y: -0.27, h: 0.2 },
-            { x: 0, y: -0.06, h: 0.1 },
+            { x: 0, y: -0.068, h: 0.07 },
           ]
         : null,
     alarm: (s) => s === 0,
@@ -87,19 +86,8 @@ const SCENES: Scene[] = [
     steps: 1,
     C: Guest,
     phone: () => [
-      { x: 0.03, y: 0.0, h: 0.9 },
-      { x: 0, y: 0.13, h: 0.66 },
-    ],
-    live: true,
-  },
-  {
-    name: 'O hotel no controle',
-    tone: 'cream',
-    steps: 1,
-    C: LiveEdit,
-    phone: () => [
-      { x: 0.29, y: 0.0, h: 0.86 },
-      { x: 0, y: 0.43, h: 0.6 },
+      { x: 0.03, y: -0.03, h: 0.82 },
+      { x: 0, y: 0.1, h: 0.6 },
     ],
     live: true,
   },
@@ -111,7 +99,7 @@ const SCENES: Scene[] = [
     C: WhiteLabel,
     phone: () => [
       { x: 0, y: 0.16, h: 0.8 },
-      { x: 0, y: 0.18, h: 0.56 },
+      { x: 0, y: 0.1, h: 0.44 },
     ],
   },
   { name: 'Segurança', tone: 'ink', steps: 1, C: Trust },
@@ -123,13 +111,19 @@ const SCENES: Scene[] = [
     C: End,
     bell: () => [
       { x: -0.27, y: 0.0, h: 0.5 },
-      { x: 0, y: 0.28, h: 0.2 },
+      { x: 0, y: 0.17, h: 0.26 },
     ],
   },
 ];
 
 const BG: Record<Tone, string> = { cream: '#F6EDDE', purple: '#59529E', ink: '#1B1833' };
 const FG: Record<Tone, string> = { cream: '#59529E', purple: '#F6EDDE', ink: '#F6EDDE' };
+
+const SCROLL: Variants = {
+  enter: (dir: number) => ({ opacity: 0, y: `${dir * 22}%` }),
+  here: { opacity: 1, y: 0, transition: { duration: 0.6, ease: [0.22, 1, 0.36, 1], delay: 0.08 } },
+  leave: (dir: number) => ({ opacity: 0, y: `${dir * -22}%`, transition: { duration: 0.28, ease: [0.5, 0, 0.9, 0.5] } }),
+};
 
 /** Follows the CSS breakpoint `(max-aspect-ratio: 1/1)`. */
 function useViewport() {
@@ -147,9 +141,13 @@ function useViewport() {
 export function Presentation() {
   const { pos, go, next, prev } = useDeck(useMemo(() => SCENES.map((s) => s.steps), []));
   const { scene: i, step } = pos;
+  // Scenes enter from below going forward and from above going back, like a page being scrolled.
+  const from = useRef({ i, dir: 1 });
+  if (from.current.i !== i) from.current = { i, dir: i > from.current.i ? 1 : -1 };
+  const dir = from.current.dir;
   const scene = SCENES[i];
+  const last = i === SCENES.length - 1 && step === scene.steps - 1;
   const vp = useViewport();
-  const [config, setConfig] = useState<HotelConfig>(defaultHotelConfig);
   const [guestPath, setGuestPath] = useState({ path: GUEST_SCREENS[0].path, n: 0 });
   const [webgl, setWebgl] = useState<boolean | null>(null);
 
@@ -180,11 +178,10 @@ export function Presentation() {
     step,
     go: (s) => go(i, s),
     next,
-    config,
-    setConfig,
     guestPath: guestPath.path,
     openGuest,
     unit: fit * vp.h,
+    height: vp.h,
     portrait: vp.portrait,
   };
   function openGuest(path: string) {
@@ -210,14 +207,16 @@ export function Presentation() {
           />
         )}
 
-        <AnimatePresence initial={false}>
+        <AnimatePresence initial={false} custom={dir}>
           <motion.section
             key={i}
             className="pd-scene"
             aria-label={scene.name}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1, transition: { duration: 0.45, delay: 0.15 } }}
-            exit={{ opacity: 0, transition: { duration: 0.2 } }}
+            custom={dir}
+            variants={SCROLL}
+            initial="enter"
+            animate="here"
+            exit="leave"
           >
             <scene.C {...props} />
           </motion.section>
@@ -232,7 +231,7 @@ export function Presentation() {
           transition={{ type: 'spring', stiffness: 70, damping: 16, mass: 0.9 }}
           aria-hidden={!scene.live}
         >
-          <DemoPhone config={config} target={target} />
+          <DemoPhone config={defaultHotelConfig} target={target} />
         </motion.div>
 
         <header className="pd-top">
@@ -255,12 +254,21 @@ export function Presentation() {
           ))}
         </nav>
 
+        {!last && (
+          <button className="pd-cue" onClick={next} aria-label="Continuar">
+            {i === 0 && <span>Role para baixo</span>}
+            {/* Swipes over the live phone scroll the portal, so on touch screens the way out needs a name. */}
+            {scene.live && <span className="pd-cue-touch">Continuar</span>}
+            <ChevronDown />
+          </button>
+        )}
+
         <div className="pd-ctrl">
           <button onClick={prev} disabled={i === 0 && step === 0} aria-label="Anterior">
-            <ChevronLeft size={20} />
+            <ChevronUp size={20} />
           </button>
-          <button onClick={next} disabled={i === SCENES.length - 1 && step === scene.steps - 1} aria-label="Próximo">
-            <ChevronRight size={20} />
+          <button onClick={next} disabled={last} aria-label="Próximo">
+            <ChevronDown size={20} />
           </button>
           <button className="pd-full" onClick={toggleFullscreen} aria-label="Tela cheia (tecla F)" title="Tela cheia (F)">
             <Maximize size={16} />
