@@ -94,6 +94,7 @@ export const TRUST = [
 
 export const ROLLOUT = [
   { t: 'Nós criamos', d: 'Abrimos o espaço do hotel na plataforma e enviamos o acesso da equipe.' },
-  { t: 'Vocês preenchem', d: 'O painel mostra os primeiros passos: contato, Wi-Fi, fotos e horários.' },
-  { t: 'O hóspede usa', d: 'Displays com QR Code e NFC nos quartos e áreas comuns. Pronto.' },
+  { t: 'Nós preenchemos', d: 'Colocamos contato, Wi-Fi, fotos e horários. O portal já nasce pronto.' },
+  { t: 'O hóspede usa', d: 'Displays com QR Code e NFC nos quartos e áreas comuns.' },
+  { t: 'Vocês atualizam', d: 'No dia a dia, a equipe muda avisos, horários e programação pelo painel.' },
 ];
