@@ -5,18 +5,17 @@ export const TEAM = [
     initials: 'NC',
     name: 'Nicolas Cristofolli',
     lines: [
-      'Formado em Sistemas de Informação pela Unisinos.',
-      '2 anos de Dell Technologies, com foco em IA e desenvolvimento de produtos.',
+      'Formado em Sistemas de Informação pela Unisinos',
+      'Dois anos de experiência pela Dell Technologies',
+      'Experiência na construção de softwares e aplicativos',
+      'Mais de seis anos com experiência em TI',
     ],
   },
   {
     initials: 'VC',
     name: 'Vinicius Castelan',
     // TODO: trocar pelo texto real do Vinicius.
-    lines: [
-      'Lorem ipsum dolor sit amet, consectetur adipiscing elit.',
-      'Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.',
-    ],
+    lines: ['Lorem ipsum dolor sit amet, consectetur adipiscing elit', 'Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua'],
   },
 ];
 
@@ -25,11 +24,11 @@ export const QUESTIONS = [
   { t: 'Qual é a senha do Wi-Fi?', x: 7, y: 17, px: 5, py: 13, r: -4 },
   { t: 'Que horas começa o café?', x: 70, y: 13, px: 38, py: 20, r: 3 },
   { t: 'Onde fica a academia?', x: 3, y: 41, px: 4, py: 27, r: 2 },
-  { t: 'Tem alguma coisa hoje à noite?', x: 72, y: 37, px: 30, py: 64, r: -3 },
-  { t: 'Pode mandar mais toalhas?', x: 8, y: 65, px: 5, py: 71, r: 4 },
-  { t: 'O spa precisa reservar?', x: 76, y: 62, px: 44, py: 78, r: 2 },
-  { t: 'Até que horas é o check-out?', x: 19, y: 83, px: 8, py: 85, r: -2 },
-  { t: 'A piscina é aquecida?', x: 57, y: 84, px: 48, py: 91, r: -3 },
+  { t: 'Tem alguma coisa hoje à noite?', x: 72, y: 37, px: 30, py: 61, r: -3 },
+  { t: 'Pode mandar mais toalhas?', x: 8, y: 65, px: 5, py: 67.5, r: 4 },
+  { t: 'O spa precisa reservar?', x: 76, y: 62, px: 44, py: 74, r: 2 },
+  { t: 'Até que horas é o check-out?', x: 19, y: 83, px: 8, py: 80, r: -2 },
+  { t: 'A piscina é aquecida?', x: 57, y: 84, px: 45, py: 86, r: -3 },
 ];
 
 export type Pain = { tab: string; pain: string; why: string; how: string; path: string };

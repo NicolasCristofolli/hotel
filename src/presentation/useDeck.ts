@@ -9,8 +9,8 @@ const readHash = (count: number) => {
 
 const isTyping = (t: EventTarget | null) => t instanceof Element && !!t.closest('input, textarea, select');
 const isControl = (t: EventTarget | null) => t instanceof Element && !!t.closest('button, a');
-/** Areas with their own scroll/drag (the live phone, the editor on small screens). */
-const isOwnArea = (t: EventTarget | null) => t instanceof Element && !!t.closest('.pd-phone, [data-own-scroll]');
+/** The live phone scrolls by itself. */
+const isOwnArea = (t: EventTarget | null) => t instanceof Element && !!t.closest('.pd-phone');
 
 /**
  * Slide navigation: arrow keys, space, PageUp/PageDown (what clickers send), wheel and swipe.
@@ -93,20 +93,37 @@ export function useDeck(steps: number[]) {
       locked = now + 950;
     };
 
+    // Vertical only, like scrolling. The scene follows the finger a little (--pd-drag) before it changes.
+    const root = document.documentElement;
+    const drag = (px: number | null) => {
+      if (px === null) root.style.removeProperty('--pd-drag');
+      else root.style.setProperty('--pd-drag', `${px}px`);
+      root.classList.toggle('pd-dragging', px !== null);
+    };
     let start: { x: number; y: number } | null = null;
     const onTouchStart = (e: TouchEvent) => {
       const t = e.touches[0];
       start = e.touches.length > 1 || isOwnArea(e.target) || isTyping(e.target) ? null : { x: t.clientX, y: t.clientY };
     };
+    const onTouchMove = (e: TouchEvent) => {
+      if (!start) return;
+      const t = e.touches[0];
+      const dy = t.clientY - start.y;
+      if (Math.abs(dy) > Math.abs(t.clientX - start.x)) drag(dy * 0.35);
+    };
+    const onTouchCancel = () => {
+      start = null;
+      drag(null);
+    };
     const onTouchEnd = (e: TouchEvent) => {
+      drag(null);
       if (!start) return;
       const t = e.changedTouches[0];
       const dx = t.clientX - start.x;
       const dy = t.clientY - start.y;
       start = null;
-      const d = Math.abs(dx) > Math.abs(dy) ? dx : dy;
-      if (Math.abs(d) < 48) return;
-      if (d < 0) next();
+      if (Math.abs(dy) < 40 || Math.abs(dy) < Math.abs(dx)) return;
+      if (dy < 0) next();
       else prev();
     };
     const onHash = () => go(readHash(stepsRef.current.length));
@@ -114,13 +131,18 @@ export function useDeck(steps: number[]) {
     window.addEventListener('keydown', onKey);
     window.addEventListener('wheel', onWheel, { passive: true });
     window.addEventListener('touchstart', onTouchStart, { passive: true });
+    window.addEventListener('touchmove', onTouchMove, { passive: true });
     window.addEventListener('touchend', onTouchEnd);
+    window.addEventListener('touchcancel', onTouchCancel);
     window.addEventListener('hashchange', onHash);
     return () => {
       window.removeEventListener('keydown', onKey);
       window.removeEventListener('wheel', onWheel);
       window.removeEventListener('touchstart', onTouchStart);
+      window.removeEventListener('touchmove', onTouchMove);
       window.removeEventListener('touchend', onTouchEnd);
+      window.removeEventListener('touchcancel', onTouchCancel);
+      drag(null);
       window.removeEventListener('hashchange', onHash);
     };
   }, [go, next, prev]);
