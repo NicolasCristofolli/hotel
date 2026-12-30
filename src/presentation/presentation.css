@@ -793,13 +793,13 @@
 .pd-roll ol {
   position: relative;
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: calc(var(--u) * 4);
+  grid-template-columns: repeat(4, 1fr);
+  gap: calc(var(--u) * 3);
 }
 .pd-roll-line {
   position: absolute;
   left: 0;
-  right: calc(var(--u) * 6);
+  right: calc((100% - var(--u) * 9) / 4); /* ends at the last number */
   top: calc(var(--u) * 2.3);
   height: 3px;
   background: var(--purple);
@@ -817,6 +817,9 @@
   color: var(--cream);
   font-family: var(--display);
   font-size: calc(var(--u) * 2.4);
+}
+.pd-roll .pd-h2 {
+  font-size: calc(var(--u) * 2.1);
 }
 .pd-roll p {
   max-width: 21em;
@@ -1055,6 +1058,9 @@
   .pd-trust dd,
   .pd-roll p {
     font-size: var(--body);
+  }
+  .pd-roll .pd-h2 {
+    font-size: var(--h2);
   }
   .pd-roll ol {
     grid-template-columns: 1fr;
